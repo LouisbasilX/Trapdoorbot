@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+*.log
+.DS_Store
+# engine build output (rebuilt by scripts/build-native.sh)
+engine/bin/*
+!engine/bin/.gitkeep
+# training artefacts - big, keep out of git
+training/data/
+training/runs/
+*.binpack
+*.bin
+*.nnue
+!training/nets/*.nnue
