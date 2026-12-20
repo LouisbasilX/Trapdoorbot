@@ -25,12 +25,34 @@ self.onmessage=async (event)=>{
     const match=/^bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)\b/.exec(line);
     if(match)move=match[1];
    },printErr(line){outputError=String(line).slice(0,200);}});
+   const budget=Math.max(256,Math.min(8192,Number(nodes)||4096));
    engine.ccall('trapdoor_init','void',[],[]);
-   engine.ccall('trapdoor_search','void',['string','number'],[moves.join(' '),Math.max(256,Math.min(8192,Number(nodes)||4096))]);
-   // Pthread output may reach the dispatcher on the next turn.
-   for(let i=0;i<75&&(!move||!variant);i++)await new Promise(r=>setTimeout(r,16));
-   if(!move||!variant)throw new Error(outputError||'The selected branch did not produce a Trapdoor move.');
-   self.postMessage({move});
+   async function query(allowed){
+    move=null;
+    if(allowed?.length)engine.ccall('trapdoor_search_allowed','void',['string','number','string'],[moves.join(' '),budget,allowed.join(' ')]);
+    else engine.ccall('trapdoor_search','void',['string','number'],[moves.join(' '),budget]);
+    for(let i=0;i<75&&(!move||!variant);i++)await new Promise(r=>setTimeout(r,16));
+    if(!move||!variant)throw new Error(outputError||'The selected branch did not produce a Trapdoor move.');
+    return move;
+   }
+   const original=await query();
+   if(profile.guard!=='king-safety-v1'){self.postMessage({move:original});return;}
+   const {TrapdoorGame}=requireTrap('./trapdoorRules');
+   const {kingSafetyDecision}=requireTrap('./kingSafety');
+   const g=new TrapdoorGame();
+   for(const m of moves)if(!g.move(m))throw new Error('Could not reconstruct the game for the guard.');
+   // An exact local replay fixture exercises the recorded failure without changing normal searches.
+   const archived=event.data.diagnostic==='archived-take3-game17'&&
+      moves.join(' ')==='g2g3 e7e5 e2e4 d8g5 f1h3 f8b4 g1f3 g5h5 h3g2 d7d5 e4d5 e5e4';
+   const constrainedFrom=archived?'d1e2':original;
+   const decision=kingSafetyDecision(g,constrainedFrom);
+   if(!decision.allowed.length){
+    self.postMessage({move:original,guard:{reason:decision.reason,changed:false,inspected:decision.inspected}});
+    return;
+   }
+   const guarded=await query(decision.allowed);
+   if(!decision.allowed.includes(guarded))throw new Error('Tuned returned a move outside the verified evacuation set.');
+   self.postMessage({move:guarded,guard:{reason:decision.reason,changed:true,unconstrainedMove:constrainedFrom,liveUnconstrainedMove:archived?original:undefined,inspected:decision.inspected}});
    return;
   }
   if(profile.kind!=='legacy'||typeof Stockfish!=='function')throw new Error('Engine launcher unavailable.');

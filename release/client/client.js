@@ -90,6 +90,9 @@ function render() {
     room?.state?.mode==='watch'&&room.role==='spectator'?colorName(game.turn())+' to move · live spectator':
     mode==='watch'&&paused?'Watch mode paused.':
     colorName(game.turn())+' to move'+(game.isCheck()?' · Check':''));
+  const latestGuard=engineLog.filter(x=>x.purpose==='move').at(-1);
+  $('guard-marker').hidden=!(latestGuard?.guard?.changed&&latestGuard.ply===game.ply-1);
+  if(!$('guard-marker').hidden)$('guard-marker').textContent='King safety applied · '+latestGuard.uci.slice(0,2)+' → '+latestGuard.uci.slice(2,4);
   $('moves').replaceChildren(...game.historyVerbose().slice(-22).map(m=>{const s=document.createElement('span');s.textContent=m.san;return s;}));
   for(const id of ['solo','friend','watch','archive']) {
     $(id).hidden=id!==mode || (id==='friend'&&room);
@@ -115,7 +118,7 @@ function render() {
   $('watch-info').textContent='Each move uses the same fixed node budget for the selected engines. Shared moves are checked by the room rules.';
   drawBoard();
 }
-function describe(profile){return profile?profile.kind==='adaptive'?'Independent heuristic. Not a benchmarked Stockfish branch.':profile.name+' · pinned '+profile.commit.slice(0,7)+'. '+(profile.kind==='legacy'?'Committed browser engine.':'Exact source-derived WASM; 4,096 nodes per move.'):'';}
+function describe(profile){return profile?.guard?'Opt-in experimental evacuation guard. Its results are not included in the raw 750/42 benchmark.':profile?profile.kind==='adaptive'?'Independent heuristic. Not a benchmarked Stockfish branch.':profile.name+' · pinned '+profile.commit.slice(0,7)+'. '+(profile.kind==='legacy'?'Committed browser engine.':'Exact source-derived WASM; 4,096 nodes per move.'):'';}
 function setMode(next, sync=false) {
   if(!sync&&room && next!==mode){report('Leave the room before switching modes.');return;}
   mode=next;status='';selected=null;hint=null;
@@ -154,8 +157,9 @@ async function refreshCatalog(first=false) {
   if(first){
     try {const m=await (await fetch('./engine-catalog.json',{cache:'no-cache'})).json();if(Array.isArray(m))manifest=[...m.filter(k=>k.id!=='adaptive'&&/^[a-f0-9]{40}$/.test(k.commit)),ADAPTIVE];} catch{}
   }
-  catalogFresh=false;
-  try {const x=await (await fetch('./api/engine-refs',{cache:'no-store'})).json();if(x.status==='confirmed'&&Array.isArray(x.refs)){confirmed=new Map(x.refs.map(r=>[r.name,r.sha]));catalogFresh=true;}}catch{}
+  const result=await TrapdoorRefs.confirmed();
+  catalogFresh=result.fresh;
+  if(result.mapping)confirmed=result.mapping;
   updateCatalog();
 }
 function chooseWorker(profile) {
@@ -170,16 +174,16 @@ function search(profile, callback, purpose='move') {
   let worker;
   try{worker=chooseWorker(profile);}catch(e){report(e.message);paused=true;return;}
   busy=true;render();
-  function finish(move,error){
+  function finish(move,error,guard){
     if (seq!==action)return;
     cancelSearch();
     if(error){paused=true;report(error);return;}
     if(!game.moves().some(m=>m.uci===move)){paused=true;report('The selected engine did not return a legal move.');return;}
-    engineLog.push({purpose,ply:game.ply,uci:move,id:profile.id,sourceCommit:profile.commit,artifactSHA256:profile.sha256?.['stockfish.wasm']??null,preset:preset(profile.id),nodes:profile.kind==='adaptive'?null:4096});
+    engineLog.push({purpose,ply:game.ply,uci:move,id:profile.id,sourceCommit:profile.commit,artifactSHA256:profile.sha256?.['stockfish.wasm']??null,preset:preset(profile.id),guard:guard||null,nodes:profile.kind==='adaptive'?null:4096});
     callback(move);
   }
   task={worker,timer:setTimeout(()=>finish(null,'The selected engine timed out. It was not substituted with a different engine.'),18000)};
-  worker.onmessage=e=>finish(e.data.move,e.data.error);
+  worker.onmessage=e=>finish(e.data.move,e.data.error,e.data.guard);
   worker.onerror=()=>finish(null,'Could not start the selected engine. Try another engine.');
   worker.postMessage({profile,moves:pos,fen,nodes:4096});
 }
@@ -293,7 +297,7 @@ function leave(){
   if(room){try{sessionStorage.removeItem('trapdoor-seat-'+room.code);}catch{}}
   cancelSearch();room=null;localWatch=null;engineLog=[];paused=true;game=new TrapdoorGame();updateHash('');render();
 }
-function preset(id){return id==='tuned'?{kingUrgency:750,rimMaterial:42}:id==='baseline'?{kingUrgency:0,rimMaterial:0}:null;}
+function preset(id){return id==='tuned-safety'?{kingUrgency:750,rimMaterial:42,guard:'king-safety-v1'}:id==='tuned'?{kingUrgency:750,rimMaterial:42}:id==='baseline'?{kingUrgency:0,rimMaterial:0}:null;}
 $('export').onclick=()=>{
   // Deliberately omit room code, tokens, requests, seat identities, or device details.
   const cfg=room?.state?.mode==='watch'?room.state:localWatch;

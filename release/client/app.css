@@ -9,3 +9,5 @@
 .board .square.selected,.board .square.hint-from{background:#f9c881!important}
 .square em{font:750 clamp(11px,4.7cqw,34px)/1.2 system-ui,sans-serif;font-style:normal;display:inline-grid;place-items:center;width:62%;aspect-ratio:1;border-radius:11%;text-shadow:none}
 .square.white em{background:#fff9ea;color:#242d26;border:1px solid #313b36}.square.black em{background:#242d26;color:#fff9ea;border:1px solid #fff9ea}
+
+.guard{padding:7px 8px;background:#35362b;border:1px solid #75623f;border-radius:7px;color:#ffd894;margin:0 0 8px}

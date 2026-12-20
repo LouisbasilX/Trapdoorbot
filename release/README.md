@@ -30,3 +30,17 @@ Catalog entries pin both source commit and artifact digest. `/api/engine-refs` g
 ## Optional last-move experiment, not enabled
 
 The pure guard under `release/experimental` can save Black only when its legal ply-23 choice immediately yields a one-king loss and another legal king move reaches the interior. It does not change the app's benchmarked raw 750/42 selection. It cannot prevent a king being boxed in earlier, and intentionally does not modify already-safe or double-fall outcomes. For example, in replay Take 3 game 17, White could play Ke2 through ply 12, but then its own queen blocked e2 until Qxh5 and ...Bg4 attacked e2 at White's final move. A Black-only safeguard does not cure that White loss.
+
+## Experimental selectable King Safety profile
+
+**Tuned + king safety** is a distinct opt-in browser profile using the real 750/42 WASM engine, not a new strength claim or replacement for raw Tuned. Build the extra artifact with `bash release/scripts/build-browser-engine.sh tuned-safety`. Browser asset IDs keep both the pinned upstream engine source commit and distinct WASM asset SHA-256. Its exact corresponding-source download includes the constrained UCI bridge and build recipe.
+
+- During the last two own turns, the guard leaves the engine's choice alone unless bounded minimax proof finds it can be forced to lose before/at the drop and a different legal choice guarantees survival or a win against every reply in that window. Running out of proof budget cannot produce an override.
+- Slightly earlier, it only intervenes if a nonchecking piece move blocks the king's only presently legal interior exit. It verifies the alternative survives every legal immediate opponent reply; this is not a claim about the remainder of the game.
+- Immediate wins, safe king moves, already-safe routine play, established double falls, and positions without a proved better move are not rewritten. Tuned chooses the replacement via a second UCI `searchmoves` query over the verified set.
+- The UI labels the experimental model and shows a guard marker only when the played move was overridden. Game export records profile, exact WASM asset and guard reason with its unconstrained move, but no room credentials.
+- The diagnostic fixture `king-safety-fixture.html` recreates the Take 3 Game 17 pre-Qe2 board. The recorded and current raw Tuned picks are both Qe2 under the checked 4,096-node browser run; the guard only allows Ke2 and Tuned independently returns it when constrained. This demonstrates a legal override and immediate continuation, not that the full counterfactual game would be won.
+
+If the first-party same-origin ref route is temporarily unavailable, the browser checks the fixed public GitHub REST branches endpoint directly with omitted credentials, no referrer, bounded pagination and short caching. Only a confirmed complete result can remove a vanished ref; rate limits and partial/malformed results preserve the last known catalog. GitHub documents public [REST CORS and pagination headers](https://docs.github.com/en/rest/using-the-rest-api/using-cors-and-jsonp-to-make-cross-origin-requests).
+
+Run `node --test release/tests/king-safety.test.cjs release/tests/ref-fallback.test.cjs release/tests/wasm-guard-fixture.cjs` for the targeted checks after building. Run the existing room integration again after packaging a new build. Raw 750/42 and Main binary bytes and archived results are unchanged. The guard has not been compared in a fresh fixed-node strength suite.

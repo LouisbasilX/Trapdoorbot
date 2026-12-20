@@ -18,5 +18,18 @@
       "dc92cbe444cc77dceb8d62c2061cb60977bfe2d3"
     ],
     "equivalenceNote": "This verified descendant changes only benchmarks/video-proof; compiled engine code and profile are still pinned to 5586f02."
+  },
+  {
+    "id": "tuned-safety",
+    "name": "Tuned + king safety (experimental)",
+    "ref": "improve/trapdoor-rules-selfplay",
+    "commit": "5586f02aae08045a022e17c197349a3bdcc75f3e",
+    "build": "tuned-safety",
+    "description": "Same 750/42 engine; unbenchmarked evacuation constraints near the drop or when blocking its only current escape.",
+    "verifiedEquivalentHeads": [
+      "dc92cbe444cc77dceb8d62c2061cb60977bfe2d3"
+    ],
+    "equivalenceNote": "This verified descendant changes only benchmarks/video-proof; compiled engine code and profile are still pinned to 5586f02.",
+    "guard": "king-safety-v1"
   }
 ]

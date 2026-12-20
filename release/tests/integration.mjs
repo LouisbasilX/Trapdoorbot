@@ -15,7 +15,7 @@ const db=new DatabaseSync(':memory:');db.exec(readFileSync(schema,'utf8'));
 const env={DB:{prepare(sql){const p=db.prepare(sql);return {bind:(...args)=>({first:async()=>p.get(...args)??null,run:async()=>({meta:{changes:p.run(...args).changes}})})};}}};
 const disk=f=>readFileSync(resolve(publicDir,f),'utf8');
 const manifest=JSON.parse(disk('engine-catalog.json'));
-const refs=manifest.map(p=>({name:p.ref,sha:p.verifiedEquivalentHeads?.[0]||p.commit}));
+const refs=[...new Map(manifest.map(p=>[p.ref,{name:p.ref,sha:p.verifiedEquivalentHeads?.[0]||p.commit}])).values()];
 const origin='https://test.trapdoor.example';
 const contexts=[];
 const wait=async(f)=>{let deadline=Date.now()+9000;while(!f()){if(Date.now()>deadline)throw Error('Timed out: '+f);await new Promise(r=>setTimeout(r,50));}};
@@ -62,7 +62,7 @@ function setup(fragment=''){
   terminate(){this.w?.terminate();}
  };
  win.Worker=RealWorker;
- win.eval(disk('core.js'));win.eval(disk('client.js'));
+ win.eval(disk('core.js'));win.eval(disk('engine-refs.js'));win.eval(disk('client.js'));
  const get=id=>win.document.getElementById(id);
  const tile=s=>win.document.querySelector('[data-square='+s+']');
  const click=(id)=>get(id).click();
@@ -76,6 +76,7 @@ const hosts=[];
 try{
  const a=setup();hosts.push(a);
  await wait(()=>a.get('solo-engine').value==='tuned');
+ assert.match(a.get('solo-engine').querySelector('[value=tuned-safety]').textContent,/experimental/);
  a.tile('e2').click();a.tile('e4').click();
  await wait(()=>a.ply()===2);
  a.click('hint');
