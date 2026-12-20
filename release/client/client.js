@@ -8,7 +8,10 @@ const pickName=id=>PICKS.find(([key])=>id===key)?.[1];
 let manifest=[], confirmed=null, catalogFresh=false, currentCatalog=[];
 let mode='solo', game=new TrapdoorGame(), room=null, selected=null, hint=null, status='', flipped=false;
 let busy=false, task=null, action=0, auto=null, localWatch=null, paused=true;
-let engineLog=[], reviewPly=null;
+let engineLog=[], reviewPly=null, ratingConsent=null;
+let anonymousPlayer=null, playerSetup=null, roomClock=null;
+const PLAYER_KEY='trapdoor-local-player-v1';
+try{ const saved=localStorage.getItem(PLAYER_KEY);if(saved&&/^[A-Za-z0-9_.~-]{16,200}$/.test(saved))anonymousPlayer=saved; }catch{}
 const pref={};
 let looks={board:'sage',pieces:'classic'};
 try {
@@ -48,10 +51,11 @@ function buildGame(history) {
 }
 function installSnapshot(next) {
   if (!room || !next || !Number.isSafeInteger(next.version)) return;
-  if(room.state?.version>=next.version) return;
+  if(room.state?.version>next.version)return;
+  if(room.state?.version===next.version){if(next.clock?.serverNow>(roomClock?.serverNow??0))syncClock(next);return;}
   const same=room.state && Array.isArray(next.moves) && moves().join(' ')===next.moves.join(' ');
   if(!same){cancelSearch();game=buildGame(next.moves);selected=null;hint=null;}
-  room.state=next;report(''); schedule();
+  room.state=next;syncClock(next);report(''); schedule();
 }
 function isMyTurn(){
   if(over()||busy||reviewPly!==null||mode==='archive')return false;
@@ -139,10 +143,11 @@ function render() {
     room?.state?.mode==='watch'&&room.role==='spectator'?colorName(game.turn())+' to move · live spectator':
     mode==='watch'&&paused?'Watch mode paused.':
     colorName(game.turn())+' to move'+(game.isCheck()?' · Check':''));
+  $('postgame-review').hidden=!(over()&&game.ply>0);
   const latestGuard=engineLog.filter(x=>x.purpose==='move').at(-1);
   $('guard-marker').hidden=!(reviewPly===null&&latestGuard?.guard?.changed&&latestGuard.ply===game.ply-1);
   if(!$('guard-marker').hidden){
-    const label=latestGuard.guard.reason==='avoid-castling'?'King safety chose not to castle':'King safety applied';
+    const label=({'force-win-by-drop':'Forced trapdoor win','evade-forced-drop-loss':'Forced loss avoided','avoid-castling':'King safety chose not to castle'})[latestGuard.guard.reason]||'King safety applied';
     $('guard-marker').textContent=label+' · '+latestGuard.uci.slice(0,2)+' → '+latestGuard.uci.slice(2,4);
   }
   renderBook();
@@ -152,6 +157,9 @@ function render() {
     if(id===mode)$('tab-'+id).setAttribute('aria-current','page');
   }
   $('room-pane').hidden=!room;
+  const mayResign=room?.state?.mode==='human'&&room.state.phase==='active'&&!over()&&['w','b'].includes(room.role);
+  $('resign-room').hidden=!mayResign;
+  if(!mayResign)$('resign-confirm').hidden=true;
   if(room) {
     $('room-code').textContent=room.code;
     $('room-label').textContent=room.state.mode==='watch'?
@@ -159,10 +167,10 @@ function render() {
     const white=known(room.state.whiteEngine),black=known(room.state.blackEngine);
     const engineLabel=(engine,id,sha)=>(engine?.name||id||'Unknown engine')+(sha?' @ '+sha.slice(0,7):'');
     $('room-summary').textContent=room.state.mode==='watch'?engineLabel(white,room.state.whiteEngine,room.state.whiteEngineCommit)+' vs '+engineLabel(black,room.state.blackEngine,room.state.blackEngineCommit):
-      room.state.hints?'Both players allowed practice hints.':'Hints are off. Both players must opt in to enable them.';
+      [room.state.timeControl&&CLOCKS[room.state.timeControl],room.state.rated?'Rated · hints off':room.state.hints?'Practice hints enabled':'Casual · hints off'].filter(Boolean).join(' · ');
   }
   $('hint').disabled=mode!=='solo'||!isMyTurn();
-  $('room-hint').hidden=!(room?.state?.mode==='human'&&room.state.hints);
+  $('room-hint').hidden=!(room?.state?.mode==='human'&&room.state.hints&&!room.state.rated);
   $('room-hint').disabled=!isMyTurn()||!live(selectValue('hint-engine'));
   $('hint').disabled||=!live(selectValue('hint-engine'));
   $('new').disabled=!live(selectValue('solo-engine'));
@@ -170,6 +178,21 @@ function render() {
   $('watch-pause').hidden=!(mode==='watch'&&(localWatch||room?.state.mode==='watch'&&room.role!=='spectator'));
   $('watch-pause').textContent=paused?'Resume':'Pause';
   $('solo-info').textContent=describe(known(selectValue('solo-engine')));
+  const strength=live(selectValue('solo-engine'))?.strength;
+  $('strength-control').hidden=!strength;
+  if(strength)for(const o of $('solo-strength').options){o.disabled=o.value!=='max'&&(+o.value<strength.min||+o.value>strength.max);}
+  if($('solo-strength').selectedOptions[0]?.disabled)$('solo-strength').value='max';
+  const ratings=room?.state?.players;
+  $('room-rating').hidden=!room?.state?.rated;
+  if(room?.state?.rated){
+    const settled=room.state.rating;
+    const label=(who,p,post,delta)=>{
+      const number=Number.isSafeInteger(post)?post:p?.rating;
+      return who+(Number.isSafeInteger(number)?' '+number+' Elo':'')+(Number.isSafeInteger(delta)?' ('+(delta>=0?'+':'')+delta+')':'');
+    };
+    $('room-rating').textContent=label('White',ratings?.w,settled?.whiteAfter,settled?.whiteDelta)+' · '+label('Black',ratings?.b,settled?.blackAfter,settled?.blackDelta);
+  }
+  paintClock();
   $('watch-info').textContent='Each move uses the same fixed node budget for the selected engines. Shared moves are checked by the room rules.';
   const white=selectValue('side')==='w';
   for(const [id,current] of [['play-white',white],['play-black',!white]]){
@@ -178,7 +201,7 @@ function render() {
 
   drawBoard(display);
 }
-function describe(profile){return profile?.guard?'Branch 2 prioritizes getting its king off the rim and avoids castling when it has another legal move.':profile?'Main uses the original engine logic; humans can castle normally against either model.':'No verified engine is currently available.';}
+function describe(profile){return profile?.guard?'Branch 2 checks forced traps and king escapes near the drop, and avoids castling when it has another legal move.':profile?'Main uses the original engine logic; humans can castle normally against either model.':'No verified engine is currently available.';}
 function setMode(next, sync=false) {
   if(!sync&&room && next!==mode){report('Leave the room before switching modes.');return;}
   mode=next;status='';selected=null;hint=null;reviewPly=null;
@@ -207,8 +230,11 @@ function updateCatalog() {
     el.disabled=!currentCatalog.some(p=>p.available);
     el.onchange=()=>{pref[id]=el.value;render();};
   }
-  $('engine-source').replaceChildren(...manifest.filter(x=>x.source).map(p=>{
-    const a=document.createElement('a');a.href=p.source;a.textContent=p.name+' corresponding source';a.download='';const item=document.createElement('p');item.append(a);return item;
+  $('engine-source').replaceChildren(...manifest.filter(p=>PICKS.some(([id])=>p.id===id)).flatMap(p=>{
+    const links=p.source===p.strength?.source?[[p.source,pickName(p.id)+' engine source']]:[[p.source,pickName(p.id)+' full-strength engine source'],[p.strength?.source,pickName(p.id)+' Elo-target engine source']];
+    return links.filter(([href])=>href).map(([href,label])=>{
+      const a=document.createElement('a');a.href=href;a.textContent=label;a.download='';const item=document.createElement('p');item.append(a);return item;
+    });
   }));
   $('network').textContent=catalogFresh?'GitHub refs verified':confirmed?'Using last confirmed refs':'Pinned engines · GitHub not verified';
   render();
@@ -231,21 +257,24 @@ function search(profile, callback, purpose='move') {
   if(busy||over())return;
   cancelSearch();
   const seq=action, pos=moves(), fen=game.fen();
+  const useStrength=purpose==='move'&&mode==='solo'&&!room&&Boolean(profile?.strength);
+  const strengthElo=useStrength&&selectValue('solo-strength')!=='max'?Number(selectValue('solo-strength')):null;
+  const nodes=useStrength&&strengthElo===null?16384:4096;
   let worker;
   try{worker=chooseWorker(profile);}catch(e){report(e.message);paused=true;return;}
   busy=true;render();
-  function finish(move,error,guard){
+  function finish(move,error,guard,actual={}){
     if (seq!==action)return;
     cancelSearch();
     if(error){paused=true;report(error);return;}
     if(!game.moves().some(m=>m.uci===move)){paused=true;report('The selected engine did not return a legal move.');return;}
-    engineLog.push({purpose,ply:game.ply,uci:move,id:profile.id,sourceCommit:profile.commit,artifactSHA256:profile.sha256?.['stockfish.wasm']??null,preset:preset(profile.id),guard:guard||null,nodes:4096});
+    engineLog.push({purpose,ply:game.ply,uci:move,id:profile.id,sourceCommit:profile.commit,artifactSHA256:actual.artifactSHA256??profile.sha256?.['stockfish.wasm']??null,preset:preset(profile.id),guard:guard||null,nodes:actual.nodes??nodes,strengthElo:actual.strengthElo??strengthElo});
     callback(move);
   }
   task={worker,timer:setTimeout(()=>finish(null,'The selected engine timed out. It was not substituted with a different engine.'),18000)};
-  worker.onmessage=e=>finish(e.data.move,e.data.error,e.data.guard);
+  worker.onmessage=e=>finish(e.data.move,e.data.error,e.data.guard,e.data);
   worker.onerror=()=>finish(null,'Could not start the selected engine. Try another engine.');
-  worker.postMessage({profile,moves:pos,fen,nodes:4096});
+  worker.postMessage({profile,moves:pos,fen,nodes,strengthElo});
 }
 function schedule(){
   clearTimeout(auto);auto=null;
@@ -264,10 +293,11 @@ function schedule(){
     auto=setTimeout(()=>search(profile,async uci=>commit(uci)),440);
   }
 }
-async function request(path,method='GET',payload,seat) {
+async function request(path,method='GET',payload,seat,playerToken) {
   const headers={};
   if(payload!==undefined)headers['content-type']='application/json';
   if(seat){headers.authorization='Bearer '+seat.token;headers['x-room-code']=seat.code;}
+  if(playerToken)headers['x-player-token']=playerToken;
   let response;
   try{response=await fetch('./api/rooms'+path,{method,headers,body:payload===undefined?undefined:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'});}
   catch {throw Error('Could not reach the room server. Check your connection and retry.');}
@@ -287,25 +317,103 @@ function accept(response){
   if(!response?.room||!response?.token||!response?.state)throw Error('Invalid room reply.');
   const g=buildGame(response.state.moves);reviewPly=null;
   cancelSearch();engineLog=[];room={code:response.room,role:response.role,token:response.token,state:response.state};
-  game=g;paused=true;setMode(response.state.mode==='watch'?'watch':'friend',true);
+  game=g;syncClock(response.state);paused=true;setMode(response.state.mode==='watch'?'watch':'friend',true);
   storeSeat();updateHash(room.code);
   if(response.state.mode==='watch'&&room.role==='w'){paused=false;schedule();}
 }
+const CLOCKS={untimed:'Untimed','1+0':'1 min','3+2':'3 min + 2 sec','5+0':'5 min','5+3':'5 min + 3 sec','10+0':'10 min','15+10':'15 min + 10 sec','30+0':'30 min'};
+function syncClock(state){
+  const c=state?.clock;
+  roomClock=c&&[c.whiteMs,c.blackMs,c.serverNow].every(Number.isFinite)?{...c,received:performance.now()}:null;
+  paintClock();
+}
+function paintClock(){
+  const c=roomClock;$('clock-strip').hidden=!c;if(!c)return;
+  for(const [side,id,key] of [['w','clock-white','whiteMs'],['b','clock-black','blackMs']]){
+    const active=c.running===side&&!room?.state?.result;
+    const ms=Math.max(0,c[key]-(active?Math.max(0,performance.now()-c.received):0));
+    const seconds=Math.ceil(ms/1000), label=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    if($(id).textContent!==label)$(id).textContent=label;
+    $(side==='w'?'clock-w':'clock-b').classList.toggle('clock-active',active);
+    $(side==='w'?'clock-w':'clock-b').classList.toggle('clock-low',ms<=10000);
+  }
+}
+async function scoreRequest(path,method='GET',playerToken){
+  const headers={};if(playerToken)headers.authorization='Bearer '+playerToken;
+  if(method==='POST')headers['content-type']='application/json';
+  const res=await fetch('./api/'+path,{method,headers,body:method==='POST'?'{}':undefined,cache:'no-store',signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'});
+  let data={};try{data=await res.json();}catch{}
+  if(!res.ok)throw Object.assign(Error(data.error||'Player Elo is unavailable right now.'),{code:res.status});
+  return data;
+}
+function getPlayer(){
+  if(playerSetup)return playerSetup;
+  playerSetup=(async()=>{
+    if(anonymousPlayer){
+      try{await scoreRequest('players','GET',anonymousPlayer);return anonymousPlayer;}
+      catch(e){if(e.code!==401&&e.code!==404)throw e;anonymousPlayer=null;}
+    }
+    const data=await scoreRequest('players','POST');
+    if(typeof data.token!=='string'||!/^[A-Za-z0-9_.~-]{16,200}$/.test(data.token))throw Error('The rating identity could not be created.');
+    anonymousPlayer=data.token;
+    try{localStorage.setItem(PLAYER_KEY,anonymousPlayer);}catch{}
+    return anonymousPlayer;
+  })().finally(()=>{playerSetup=null;});
+  return playerSetup;
+}
+async function loadRatings(){
+  if(!$('ratings-panel').open)return;
+  $('ratings-status').textContent='Loading Elo…';
+  try{
+    const data=await scoreRequest('ratings');const rows=Array.isArray(data.players)?data.players.filter(p=>Number.isSafeInteger(p?.rating)).slice(0,50):[];
+    $('rating-list').replaceChildren(...rows.map(p=>{
+      const li=document.createElement('li');
+      if(Number.isSafeInteger(p.rank)&&p.rank>0&&p.rank<=50)li.value=p.rank;
+      li.textContent=(typeof p.label==='string'?p.label.slice(0,64):'Player')+' · '+Number(p.rating)+' Elo';
+      return li;
+    }));
+    $('ratings-status').textContent=rows.length?'':'No completed rated games yet.';
+    if(anonymousPlayer){
+      try{const me=(await scoreRequest('players','GET',anonymousPlayer)).player;
+        $('your-rating').textContent=Number.isSafeInteger(me?.rating)?'Your Elo: '+me.rating+' · '+me.games+' rated games':'';
+      }catch{$('your-rating').textContent='';}
+    }
+  }catch(e){$('ratings-status').textContent=e.message;}
+}
+function clearRatingConsent(){ratingConsent=null;$('rated-join').hidden=true;}
 async function createFriend(){
   if(room)return;
+  const rated=$('rated-room').checked;
   $('create-friend').disabled=true;
-  try{accept(await request('','POST',{mode:'human',hints:$('consent').checked}));}
-  catch(e){report(e.message);}
+  try{
+    const token=rated?await getPlayer():null;
+    accept(await request('','POST',{mode:'human',timeControl:selectValue('time-control'),rated,hints:!rated&&$('consent').checked},null,token));
+  }catch(e){report(e.message);}
   finally{$('create-friend').disabled=false;}
 }
-async function join(){
+async function join(approved=false){
   if(room)return;
   const code=cleanCode($('join-code').value);
   if(!validCode(code)){report('Enter a valid room code.');return;}
-  $('join').disabled=true;
-  try{accept(await request('/join','POST',{room:code,hints:$('consent').checked}));}
-  catch(e){report(e.message);}
-  finally{$('join').disabled=false;}
+  const second=approved===true&&ratingConsent===code;
+  $('join').disabled=$('confirm-rated-join').disabled=true;
+  try{
+    const preview=await request('/preview','POST',{room:code});
+    if(code!==cleanCode($('join-code').value))return;
+    if(preview.rated&&!preview.joinable){
+      if(!anonymousPlayer)throw Error('This rated room already has two players.');
+      return accept(await request('/reconnect','POST',{room:code},null,anonymousPlayer));
+    }
+    if(preview.rated&&!second){
+      ratingConsent=code;$('rated-join').hidden=false;$('reconnect-rated').hidden=!anonymousPlayer;
+      $('rated-join-text').textContent='Rated · '+(CLOCKS[preview.timeControl]||'Selected clock')+' · hints off. This game can change your Elo.';
+      $('confirm-rated-join').focus();return;
+    }
+    const token=preview.rated?await getPlayer():null;
+    accept(await request('/join','POST',{room:code,rated:!!preview.rated,hints:!preview.rated&&$('consent').checked},null,token));
+    clearRatingConsent();
+  }catch(e){report(e.message);}
+  finally{$('join').disabled=$('confirm-rated-join').disabled=false;}
 }
 let pollBusy=false,submitBusy=false;
 async function poll(){
@@ -356,9 +464,19 @@ async function watch(remote){
 }
 function leave(){
   if(room){try{sessionStorage.removeItem('trapdoor-seat-'+room.code);}catch{}}
-  cancelSearch();room=null;localWatch=null;engineLog=[];paused=true;reviewPly=null;game=new TrapdoorGame();updateHash('');render();
+  cancelSearch();room=null;syncClock(null);localWatch=null;engineLog=[];paused=true;reviewPly=null;game=new TrapdoorGame();updateHash('');render();
 }
 function preset(id){return id==='tuned-safety'?{kingUrgency:750,rimMaterial:42,guard:'king-safety-v1',avoidCastlingWhenLegal:true}:id==='tuned'?{kingUrgency:750,rimMaterial:42}:id==='baseline'?{kingUrgency:0,rimMaterial:0}:null;}
+$('export-png').onclick=async()=>{
+  const button=$('export-png');button.disabled=true;$('export-png-status').textContent='Preparing PNG…';
+  try{
+    const {blob,filename}=await TrapdoorBoardExport.exportPng($('board'),{phase:$('phase').textContent});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    $('export-png-status').textContent='Board PNG saved.';
+  }catch{ $('export-png-status').textContent='Could not save this board. Try again once the pieces load.'; }
+  finally{button.disabled=false;}
+};
 $('export').onclick=()=>{
   // Deliberately omit room code, tokens, requests, seat identities, or device details.
   const cfg=room?.state?.mode==='watch'?room.state:localWatch;
@@ -379,7 +497,20 @@ $('back-move').onclick=()=>jumpTo((reviewPly??game.ply)-1);
 $('forward-move').onclick=()=>jumpTo((reviewPly??game.ply)+1);
 $('live-position').onclick=()=>jumpTo(game.ply);
 $('hint').onclick=$('room-hint').onclick=getHint;
-$('create-friend').onclick=createFriend;$('join').onclick=join;
+$('create-friend').onclick=createFriend;$('join').onclick=()=>join();
+$('confirm-rated-join').onclick=()=>join(true);
+$('reconnect-rated').onclick=async()=>{
+  const code=ratingConsent, btn=$('reconnect-rated');
+  if(room||!validCode(code||'')||!anonymousPlayer)return;
+  btn.disabled=true;
+  try{accept(await request('/reconnect','POST',{room:code},null,anonymousPlayer));clearRatingConsent();}
+  catch(e){report(e.message);}
+  finally{btn.disabled=false;}
+};
+$('join-code').oninput=clearRatingConsent;
+$('rated-room').onchange=()=>{$('consent').disabled=$('rated-room').checked;};
+$('ratings-panel').ontoggle=loadRatings;
+$('solo-strength').onchange=()=>{if(!busy)return;cancelSearch();render();schedule();};
 $('join-code').onkeydown=e=>{if(e.key==='Enter')join();};
 $('watch-local').onclick=()=>watch(false);$('watch-live').onclick=()=>watch(true);
 $('watch-pause').onclick=()=>{paused=!paused;if(paused)cancelSearch();report('');if(!paused)schedule();};
@@ -389,9 +520,28 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(u.href);report('Invite link copied.');}
   catch{report('Copy the room code shown above to invite your friend.');}
 };
+$('resign-room').onclick=()=>{$('resign-confirm').hidden=false;$('resign-no').focus();};
+$('resign-no').onclick=()=>{$('resign-confirm').hidden=true;$('resign-room').focus();};
+$('resign-yes').onclick=async()=>{
+  const seat=room;if(!seat||over()||seat.state.phase!=='active'||submitBusy)return;
+  submitBusy=true;$('resign-yes').disabled=true;
+  try{const x=await request('/resign','POST',{version:seat.state.version},seat);if(room===seat)installSnapshot(x.state);}
+  catch(e){if(room===seat){if(e.state)installSnapshot(e.state);report(e.message);}}
+  finally{submitBusy=false;$('resign-yes').disabled=false;$('resign-confirm').hidden=true;}
+};
 $('leave').onclick=leave;
 $('flip').onclick=()=>{flipped=!flipped;render();};
-setInterval(poll,1700);setInterval(()=>refreshCatalog(),60000);
+setInterval(paintClock,220);setInterval(poll,1700);setInterval(()=>refreshCatalog(),60000);
+const openReview=$('open-review');
+if(openReview)openReview.onclick=()=>{
+ const end=over();
+ if(!end||game.ply===0)return;
+ try{
+  const result={status:String(end.status),winner:end.winner??null,reason:String(end.reason||end.status).slice(0,140)};
+  sessionStorage.setItem('trapdoor-finished-review-v1',JSON.stringify({version:1,moves:moves(),result}));
+  location.assign('./review.html');
+ }catch{report('This browser did not allow the private review handoff.');}
+};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
 updateCatalog();
 refreshCatalog(true);

@@ -1,21 +1,26 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { resolve } from 'node:path';
 import test from 'node:test';
+import {eloResultSql,eloDelta} from '../elo-thresholds.mjs';
 import worker from '../dist/server/index.js';
 import { route } from '../dist/server/index.js';
 import { TrapdoorGame } from '../dist/server/referee.js';
 
 const fixture=readFileSync(new URL('../drizzle/0001_trapdoor_rooms.sql',import.meta.url),'utf8');
+const ratedFixture=readFileSync(new URL('../drizzle/0002_trapdoor_clocks_and_elo.sql',import.meta.url),'utf8');
 class D1Like {
   db=new DatabaseSync(':memory:');
-  constructor(){this.db.exec(fixture);}
+  constructor(migrate=true){this.db.exec(fixture);if(migrate)this.db.exec(ratedFixture);}
   prepare(sql){
     const command=this.db.prepare(sql);
-    return {bind:(...args)=>({
+    const bind=(...args)=>({
       first: async()=>command.get(...args)??null,
-      run: async()=>({meta:{changes:command.run(...args).changes}})
-    })};
+      run: async()=>({meta:{changes:command.run(...args).changes}}),
+      all: async()=>({results:command.all(...args)}),
+    });
+    return {bind,...bind()};
   }
 }
 function clients(db = new D1Like(), now=()=>1700000000000) {
@@ -34,7 +39,7 @@ function clients(db = new D1Like(), now=()=>1700000000000) {
   };
   return {db,client};
 }
-const fixtureGames=(take)=>readFileSync(new URL('../../trapdoor-branch/benchmarks/take-0'+take+'/games.jsonl',import.meta.url),'utf8').trim().split('\n').map(line=>JSON.parse(line));
+const fixtureGames=(take)=>readFileSync(resolve(process.env.TRAPDOOR_BENCHMARKS??'../../../trapdoor-branch/benchmarks','take-0'+take,'games.jsonl'),'utf8').trim().split('\n').map(line=>JSON.parse(line));
 async function humanRoom(client,hints=false,both=false){
   const {data:host,status}=await client()('/api/rooms',{data:{mode:'human',hints}});
   assert.equal(status,201);
@@ -240,3 +245,242 @@ test('default Worker wraps asset responses with no-referrer without stripping CO
   assert.equal(res.headers.get('cross-origin-embedder-policy'),'require-corp');
 });
 
+
+const authPlayer=p=>({'x-player-token':p.token});
+const playerBearer=p=>({authorization:'Bearer '+p.token});
+async function getPlayer(client, identity) {
+  const ans=await client()('/api/players',{headers:playerBearer(identity)});
+  assert.equal(ans.status,200);
+  assert.equal(ans.data.token,undefined);
+  assert.equal(ans.data.player.id,undefined);
+  return ans.data.player;
+}
+async function newIdentity(client) {
+  const answer=await client()('/api/players',{data:{}});
+  assert.equal(answer.status,201);
+  assert.equal(answer.data.player.rating,1200);
+  assert.match(answer.data.player.label,/^Player-[2-9A-HJ-NP-Z]{8}$/);
+  return answer.data;
+}
+async function ratedRoom(client,a,b,timeControl='untimed') {
+  const opened=await client()('/api/rooms',{data:{mode:'human',rated:true,timeControl,hints:false},headers:authPlayer(a)});
+  assert.equal(opened.status,201);
+  const host=opened.data;
+  const joined=await client()('/api/rooms/join',{data:{room:host.room,rated:true,hints:false},headers:authPlayer(b)});
+  assert.equal(joined.status,200);
+  return {host,guest:joined.data};
+}
+async function playMoves(client,host,guest,turns,revision=1) {
+  let state;
+  for(const uci of turns){
+    const response=await client(revision%2===1?host:guest)('/api/rooms/moves',{data:{uci,version:revision}});
+    assert.equal(response.status,200,JSON.stringify({uci,answer:response.data}));
+    state=response.data.state; revision=state.version;
+  }
+  return state;
+}
+
+test('old untimed rooms created before migration remain usable and unrated',async()=>{
+  const db=new D1Like(false);
+  db.db.prepare('INSERT INTO trapdoor_rooms(code,host_hash,mode,fen,position_counts,created_at,expires_at) VALUES (?,?,?,?,?,?,?)')
+    .run('2222222222222222','ignored','human',new TrapdoorGame().fen(),JSON.stringify(new TrapdoorGame().roomPositionCounts()),0,1_701_000_000_000);
+  db.db.exec(ratedFixture);
+  const {client}=clients(db);
+  const peek=await client()('/api/rooms/preview',{data:{room:'2222222222222222'}});
+  assert.deepEqual(peek.data,{mode:'human',rated:false,timeControl:'untimed',phase:'waiting',hints:false,joinable:true});
+  const guest=await client()('/api/rooms/join',{data:{room:'2222222222222222'}});
+  assert.equal(guest.status,200);
+  assert.equal(guest.data.state.clock,null);
+  assert.equal(guest.data.state.rating,null);
+});
+
+test('server clock waits for the guest, uses epoch milliseconds, and adds increment only to valid moves',async()=>{
+  let now=1_700_000_000_000;
+  const {client}=clients(undefined,()=>now);
+  const {data:host}=await client()('/api/rooms',{data:{timeControl:'3+2'}});
+  assert.deepEqual(host.state.clock,{whiteMs:180000,blackMs:180000,running:null,serverNow:now,incrementMs:2000});
+  now+=15_000;
+  assert.equal((await client(host)('/api/rooms')).data.state.clock.whiteMs,180000);
+  const {data:guest}=await client()('/api/rooms/join',{data:{room:host.room}});
+  assert.deepEqual(guest.state.clock,{whiteMs:180000,blackMs:180000,running:'w',serverNow:now,incrementMs:2000});
+  now+=1500;
+  assert.equal((await client(host)('/api/rooms')).data.state.clock.whiteMs,178500);
+  const illegal=await client(host)('/api/rooms/moves',{data:{version:1,uci:'a1a4'}});
+  assert.equal(illegal.status,422);
+  now+=500;
+  const white=await client(host)('/api/rooms/moves',{data:{uci:'e2e4',version:1}});
+  assert.equal(white.status,200);
+  assert.deepEqual(white.data.state.clock,{whiteMs:180000,blackMs:180000,running:'b',serverNow:now,incrementMs:2000});
+  now+=4000;
+  const black=await client(guest)('/api/rooms/moves',{data:{uci:'e7e5',version:2}});
+  assert.equal(black.status,200);
+  assert.deepEqual(black.data.state.clock,{whiteMs:180000,blackMs:178000,running:'w',serverNow:now,incrementMs:2000});
+  const watch=await client()('/api/rooms',{data:{mode:'watch',whiteEngine:'baseline',blackEngine:'adaptive',timeControl:'3+2'}});
+  assert.equal(watch.status,400);
+});
+
+test('rated games require distinct authentic identities, mutual opt-in, and no hints',async()=>{
+  const {client,db}=clients();
+  const hostId=await newIdentity(client), guestId=await newIdentity(client);
+  assert.equal((await getPlayer(client,hostId)).label,hostId.player.label);
+  assert.equal((await client()('/api/ratings')).data.players.length,0);
+  const stored=db.db.prepare('SELECT token_hash FROM trapdoor_players WHERE label=?').get(hostId.player.label);
+  assert.notEqual(stored.token_hash,hostId.token);
+  assert.equal((await client()('/api/rooms',{data:{rated:true}})).status,401);
+  assert.equal((await client()('/api/rooms',{data:{rated:true,hints:true},headers:authPlayer(hostId)})).status,400);
+  const {data:host}=await client()('/api/rooms',{data:{rated:true,timeControl:'5+3'},headers:authPlayer(hostId)});
+  const peek=await client()('/api/rooms/preview',{data:{room:host.room}});
+  assert.deepEqual(peek.data,{mode:'human',rated:true,timeControl:'5+3',phase:'waiting',hints:false,joinable:true});
+  assert.ok(!JSON.stringify(peek).includes(hostId.player.label));
+  assert.equal((await client()('/api/rooms/join',{data:{room:host.room},headers:authPlayer(guestId)})).status,409);
+  assert.equal((await client()('/api/rooms/join',{data:{room:host.room,rated:true},headers:authPlayer(hostId)})).status,409);
+  assert.equal((await client()('/api/rooms/join',{data:{room:host.room,rated:true,hints:true},headers:authPlayer(guestId)})).status,400);
+  const joined=await client()('/api/rooms/join',{data:{room:host.room,rated:true},headers:authPlayer(guestId)});
+  assert.equal(joined.status,200);
+  assert.equal(joined.data.state.rated,true);
+  assert.equal(joined.data.state.hints,false);
+  assert.equal(joined.data.state.players.w.label,hostId.player.label);
+  assert.equal(joined.data.state.players.b.label,guestId.player.label);
+  assert.equal(joined.data.state.players.b.token,undefined);
+  assert.equal(joined.data.state.players.b.id,undefined);
+  assert.equal((await client()('/api/rooms/preview',{data:{room:host.room}})).data.joinable,false);
+});
+
+test('rated terminal applies balanced K32 Elo once, retains wait-free historic delta, and ranks by Elo only',async()=>{
+  const {client,db}=clients();
+  const a=await newIdentity(client), b=await newIdentity(client);
+  const game=await ratedRoom(client,a,b);
+  const terminal=await playMoves(client,game.host,game.guest,['f2f3','e7e5','g2g4','d8h4']);
+  assert.equal(terminal.result.status,'checkmate');
+  assert.equal(terminal.result.winner,'b');
+  assert.deepEqual(terminal.rating,{whiteDelta:-16,blackDelta:16,whiteBefore:1200,blackBefore:1200,whiteAfter:1184,blackAfter:1216});
+  await Promise.all([client(game.host)('/api/rooms'),client(game.guest)('/api/rooms'),
+    client(game.guest)('/api/rooms/moves',{data:{version:4,uci:'d8h4'}})]);
+  assert.equal(db.db.prepare('SELECT COUNT(*) AS n FROM trapdoor_elo_games').get().n,1);
+  assert.deepEqual(await getPlayer(client,a),{...a.player,rating:1184,games:1,wins:0,draws:0,losses:1});
+  assert.deepEqual(await getPlayer(client,b),{...b.player,rating:1216,games:1,wins:1,draws:0,losses:0});
+  const ranking=(await client()('/api/ratings')).data.players;
+  assert.deepEqual(ranking.map(x=>[x.rank,x.label,x.rating]),[[1,b.player.label,1216],[2,a.player.label,1184]]);
+  assert.ok(!JSON.stringify(ranking).includes(a.token));
+  const rematch=await ratedRoom(client,a,b);
+  const finish=await playMoves(client,rematch.host,rematch.guest,['e2e4','e7e5','d1h5','b8c6','f1c4','g8f6','h5f7']);
+  assert.equal(finish.result.status,'checkmate');
+  assert.equal(finish.result.winner,'w');
+  assert.equal(finish.rating.whiteDelta,17);
+  assert.equal(finish.rating.whiteAfter,1201);
+  assert.equal((await client(game.host)('/api/rooms')).data.state.rating.whiteAfter,1184);
+});
+
+test('authoritative timeout at zero wins once; no Elo for unplayed flag, casual or engine duels',async()=>{
+  let now=1_700_000_000_000;
+  const {client,db}=clients(undefined,()=>now);
+  const a=await newIdentity(client), b=await newIdentity(client);
+  const game=await ratedRoom(client,a,b,'1+0');
+  const started=await playMoves(client,game.host,game.guest,['e2e4','e7e5']);
+  assert.equal(started.clock.running,'w');
+  now+=60_000;
+  const checks=await Promise.all([client(game.host)('/api/rooms'),client(game.guest)('/api/rooms'),
+    client(game.host)('/api/rooms/moves',{data:{version:3,uci:'g1f3'}})]);
+  assert.deepEqual(checks.map(x=>x.status).sort(),[200,200,409]);
+  for (const answer of checks) {
+    assert.equal(answer.data.state.result.status,'timeout');
+    assert.equal(answer.data.state.result.winner,'b');
+    assert.deepEqual(answer.data.state.moves,['e2e4','e7e5']);
+    assert.equal(answer.data.state.clock.whiteMs,0);
+    assert.equal(answer.data.state.clock.running,null);
+    assert.equal(answer.data.state.rating.whiteDelta,-16);
+  }
+  assert.equal(db.db.prepare('SELECT COUNT(*) AS n FROM trapdoor_elo_games').get().n,1);
+  const unplayed=await ratedRoom(client,a,b,'1+0');
+  now+=65_000;
+  assert.equal((await client(unplayed.host)('/api/rooms')).data.state.rating,null);
+  const casual=await humanRoom(client);
+  assert.equal((await playMoves(client,casual.host,casual.guest,['f2f3','e7e5','g2g4','d8h4'])).rating,null);
+  assert.equal((await client()('/api/rooms',{data:{mode:'watch',whiteEngine:'baseline',blackEngine:'baseline',rated:true},headers:authPlayer(a)})).status,400);
+  assert.equal(db.db.prepare('SELECT COUNT(*) AS n FROM trapdoor_elo_games').get().n,1);
+});
+
+test('rated player reconnect revokes its prior seat only, keeps moves and running clock, and refuses other identities',async()=>{
+  let now=1_700_000_000_000;
+  const {client}=clients(undefined,()=>now);
+  const a=await newIdentity(client), b=await newIdentity(client), observer=await newIdentity(client);
+  const {host,guest}=await ratedRoom(client,a,b,'3+2');
+  now+=1000;
+  const before=await playMoves(client,host,guest,['e2e4']);
+  const alien=await client()('/api/rooms/reconnect',{data:{room:host.room},headers:authPlayer(observer)});
+  assert.equal(alien.status,403);
+  now+=2000;
+  const recovered=await client()('/api/rooms/reconnect',{data:{room:host.room},headers:authPlayer(b)});
+  assert.equal(recovered.status,200);assert.equal(recovered.data.role,'b');
+  assert.notEqual(recovered.data.token,guest.token);
+  assert.deepEqual(recovered.data.state.moves,before.moves);
+  assert.equal(recovered.data.state.version,before.version);
+  assert.equal(recovered.data.state.clock.blackMs,178000);
+  assert.equal(recovered.data.state.clock.running,'b');
+  assert.equal((await client(guest)('/api/rooms')).status,401);
+  assert.equal((await client(guest)('/api/rooms/moves',{data:{uci:'e7e5',version:2}})).status,401);
+  const reply=await client(recovered.data)('/api/rooms/moves',{data:{uci:'e7e5',version:2}});
+  assert.equal(reply.status,200);
+  assert.equal(reply.data.state.clock.blackMs,180000);
+  assert.equal((await client(host)('/api/rooms')).data.state.moves.length,2);
+});
+
+
+test('resignation is seated, versioned, terminal exactly once, and a clock flag wins the race',async()=>{
+  let now=1_700_000_000_000;
+  const {client,db}=clients(undefined,()=>now);
+  const a=await newIdentity(client), b=await newIdentity(client);
+  const game=await ratedRoom(client,a,b,'3+2');
+  const played=await playMoves(client,game.host,game.guest,['e2e4','e7e5']);
+  assert.equal(played.version,3);
+  assert.equal((await client(game.host)('/api/rooms/resign',{data:{version:2}})).status,409);
+  const resigns=await Promise.all([
+    client(game.host)('/api/rooms/resign',{data:{version:3}}),
+    client(game.guest)('/api/rooms/resign',{data:{version:3}})
+  ]);
+  assert.deepEqual(resigns.map(x=>x.status).sort(),[200,409]);
+  const winner=resigns.find(x=>x.status===200).data.state.result.winner;
+  assert.ok(['w','b'].includes(winner));
+  for(const x of resigns) assert.equal(x.data.state.result.status,'resignation');
+  const snapshot=await client(game.host)('/api/rooms');
+  assert.equal(snapshot.data.state.clock.running,null);
+  assert.equal(db.db.prepare('SELECT COUNT(*) AS n FROM trapdoor_elo_games').get().n,1);
+  const open=await client()('/api/rooms',{data:{}});
+  assert.equal((await client(open.data)('/api/rooms/resign',{data:{version:0}})).status,409);
+  const watch=await client()('/api/rooms',{data:{mode:'watch',whiteEngine:'tuned',blackEngine:'tuned'}});
+  assert.equal((await client(watch.data)('/api/rooms/resign',{data:{version:0}})).status,403);
+  const expiry=await ratedRoom(client,a,b,'1+0');
+  now+=61_000;
+  const afterFlag=await client(expiry.guest)('/api/rooms/resign',{data:{version:1}});
+  assert.equal(afterFlag.status,409);
+  assert.equal(afterFlag.data.state.result.status,'timeout');
+  assert.equal(afterFlag.data.state.result.winner,'b');
+  assert.equal(afterFlag.data.state.rating,null);
+});
+
+
+test('committed D1 thresholds exactly implement K32 Elo at all integer rating differences',()=>{
+  const generator=eloResultSql('input.winner');
+  assert.ok(ratedFixture.includes(eloResultSql("json_extract(NEW.outcome,'$.winner')")));
+  const db=new DatabaseSync(':memory:');
+  for(const result of ['w','b','draw']){
+    const q=db.prepare('SELECT '+generator+' AS delta FROM (SELECT ? AS winner) input, (SELECT 1200 rating) w, (SELECT ? AS rating) b');
+    for(let d=-1300;d<=1300;d++){
+      assert.equal(q.get(result==='draw'?null:result,1200+d).delta,eloDelta(d,result));
+    }
+    for(const d of [-100_000,100_000]){
+      assert.equal(q.get(result==='draw'?null:result,1200+d).delta,eloDelta(d,result));
+    }
+  }
+});
+
+test('equal Elo shares rank; rated draws change only the correct totals',async()=>{
+  const {client}=clients();
+  const a=await newIdentity(client),b=await newIdentity(client);
+  const game=await ratedRoom(client,a,b);
+  const finished=await playMoves(client,game.host,game.guest,['g1f3','g8f6','f3g1','f6g8','g1f3','g8f6','f3g1','f6g8']);
+  assert.equal(finished.result.status,'threefold-repetition');
+  assert.equal(finished.rating.whiteDelta,0);
+  const list=(await client()('/api/ratings')).data.players;
+  assert.deepEqual(list.map(x=>[x.rank,x.rating,x.games,x.draws]),[[1,1200,1,1],[1,1200,1,1]]);
+});

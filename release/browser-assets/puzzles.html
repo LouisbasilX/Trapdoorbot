@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Practice the Trapdoor Chess collapse with verified positions from real engine games.">
+<title>Puzzle Lab · Trapdoor Chess</title>
+<link rel="stylesheet" href="./puzzles.css">
+<script src="./core.js" defer></script>
+<script type="module" src="./puzzles.mjs"></script>
+</head>
+<body>
+<header class="site-header wrap">
+<a class="site-id" href="./index.html"><span aria-hidden="true">◧</span> Trapdoor Chess</a>
+<a class="back" href="./index.html">Back to play <span aria-hidden="true">↗</span></a>
+</header>
+<main class="wrap">
+<div class="hero"><p class="eyebrow">TRAINING / VERIFIED POSITIONS</p><h1>Puzzle Lab</h1><p>One move can save your king, or drop theirs.</p></div>
+<div class="training">
+<section class="position" aria-label="Puzzle position">
+<div class="phase"><span id="side">Loading position…</span><span id="phase" class="phase-pill"></span></div>
+<div id="puzzle-board" class="board" aria-label="Puzzle chessboard"></div>
+<div id="promotion" class="promotion" hidden><span>Promote to</span><button data-promote="q">Queen</button><button data-promote="r">Rook</button><button data-promote="b">Bishop</button><button data-promote="n">Knight</button><button data-promote="">Cancel</button></div>
+<div class="position-actions"><button id="reset">Retry</button><button id="flip">Flip board</button><button id="hint">Hint</button></div>
+</section>
+<section class="challenge" aria-labelledby="title">
+<div class="challenge-top"><p id="goal" class="eyebrow"></p><span id="score"></span></div>
+<h2 id="title">Loading…</h2>
+<p id="prompt"></p>
+<p id="status" class="feedback" role="status" aria-live="polite"></p>
+<p id="line" class="line"></p>
+<div class="actions"><button id="show">Show solution</button><button id="next" class="accent">Next puzzle <span aria-hidden="true">→</span></button></div>
+<label class="field" for="choose">Jump to a puzzle</label>
+<select id="choose"></select>
+<p id="source" class="source"></p>
+</section>
+</div>
+<section class="tools" aria-label="Share or build a puzzle">
+<details>
+<summary>Share this puzzle or open a code</summary>
+<div class="details-body">
+<label class="field" for="share">Current puzzle code</label>
+<div class="input-row"><input id="share" readonly spellcheck="false" autocomplete="off"><button id="copy">Copy code</button><button id="copylink">Copy link</button></div>
+<form id="import-form">
+<label class="field" for="import-value">Open a puzzle code or link</label>
+<div class="input-row"><input id="import-value" maxlength="500" spellcheck="false" autocomplete="off" placeholder="TD1.…"><button class="accent" type="submit">Open</button></div>
+</form>
+<p id="share-status" class="tool-status" role="status"></p>
+</div>
+</details>
+<details>
+<summary>Create a custom puzzle</summary>
+<div class="details-body">
+<p>Paste a legal game history starting from the normal starting position. The lab checks whether the objective is solvable before it publishes a code.</p>
+<form id="create-form">
+<label class="field" for="history-value">UCI moves separated by spaces (up to 64 plies)</label>
+<textarea id="history-value" rows="3" maxlength="460" spellcheck="false" placeholder="e2e4 e7e5 g1f3 …"></textarea>
+<label class="field" for="goal-value">Objective</label>
+<select id="goal-value"></select>
+<button class="accent" type="submit">Verify and open</button>
+</form>
+<p id="create-status" class="tool-status" role="status"></p>
+</div>
+</details>
+</section>
+<noscript>Enable JavaScript to play the Puzzle Lab.</noscript>
+</main>
+<footer class="wrap">The rim falls after Black’s 12th move when the game has not already ended. Trapdoor Chess Playtest.</footer>
+</body></html>

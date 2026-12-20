@@ -1,0 +1,121 @@
+[
+  {
+    "id": "baseline",
+    "name": "Main \u00b7 original",
+    "ref": "main",
+    "commit": "4ebe50d8f67f0077cb659eb6a947faf5ab44705d",
+    "build": "baseline",
+    "description": "Source-derived main at the pinned test baseline.",
+    "kind": "native-wasm",
+    "available": true,
+    "entry": "./engines/baseline/4ebe50d8f67f-elo-v1/stockfish.js",
+    "source": "./engines/baseline/4ebe50d8f67f-elo-v1/engine-source.tar.gz",
+    "sha256": {
+      "stockfish.js": "00995d6731d640fa52ce60c79beaf3f41e8d2d071a6156afb10a741d56625a35",
+      "stockfish.wasm": "ea3d728820096abbcfd37c27274b9cf952ee5b3230d7f54aa0c82441200c9715",
+      "stockfish.worker.js": "5e53987fb26c1fe6b4d5d8c0ebf97f2ecd89c64ea1479a7d886474f3b0eb731e",
+      "COPYING.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+      "engine-source.tar.gz": "8d78e750d1930695bcf35db18d056eb35e91d7d91fa2899eaea99f3312a65402"
+    },
+    "strength": {
+      "min": 500,
+      "max": 2850,
+      "entry": "./engines/baseline/4ebe50d8f67f-elo-v1/stockfish.js",
+      "source": "./engines/baseline/4ebe50d8f67f-elo-v1/engine-source.tar.gz",
+      "sha256": {
+        "stockfish.js": "00995d6731d640fa52ce60c79beaf3f41e8d2d071a6156afb10a741d56625a35",
+        "stockfish.wasm": "ea3d728820096abbcfd37c27274b9cf952ee5b3230d7f54aa0c82441200c9715",
+        "stockfish.worker.js": "5e53987fb26c1fe6b4d5d8c0ebf97f2ecd89c64ea1479a7d886474f3b0eb731e",
+        "COPYING.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+        "engine-source.tar.gz": "8d78e750d1930695bcf35db18d056eb35e91d7d91fa2899eaea99f3312a65402"
+      },
+      "calibration": "Engine target from classical UCI_Elo. Not a verified Trapdoor rating."
+    },
+    "previousArtifact": {
+      "entry": "./engines/baseline/4ebe50d8f67f/stockfish.js",
+      "source": "./engines/baseline/4ebe50d8f67f/engine-source.tar.gz",
+      "sha256": {
+        "stockfish.js": "f45500c67583668891b3d05144d64fa54a7d86f756559a2322684dc366619ef0",
+        "stockfish.wasm": "b82a0e9b44058964f496bee746c52248afde7bdad79939a5ecd727f84d943d00",
+        "stockfish.worker.js": "5e53987fb26c1fe6b4d5d8c0ebf97f2ecd89c64ea1479a7d886474f3b0eb731e",
+        "COPYING.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+        "engine-source.tar.gz": "895e4c9e8da8999c62e08fd9e1bb2d93f1909f52ee7d5fcc3d3455f27e7118db"
+      }
+    }
+  },
+  {
+    "id": "tuned",
+    "name": "Branch 2 \u00b7 tuned 750/42",
+    "ref": "improve/trapdoor-rules-selfplay",
+    "commit": "5586f02aae08045a022e17c197349a3bdcc75f3e",
+    "build": "tuned",
+    "description": "Source-derived tested native configuration, bound for browser play.",
+    "verifiedEquivalentHeads": [
+      "dc92cbe444cc77dceb8d62c2061cb60977bfe2d3"
+    ],
+    "equivalenceNote": "This verified descendant changes only benchmarks/video-proof; compiled engine code and profile are still pinned to 5586f02.",
+    "kind": "native-wasm",
+    "available": true,
+    "entry": "./engines/tuned/5586f02aae08/stockfish.js",
+    "source": "./engines/tuned/5586f02aae08/engine-source.tar.gz",
+    "sha256": {
+      "stockfish.js": "f45500c67583668891b3d05144d64fa54a7d86f756559a2322684dc366619ef0",
+      "stockfish.wasm": "341581bde007c59f621470d2d1a77f829a65e001950375b514446afcfd655a5c",
+      "stockfish.worker.js": "5e53987fb26c1fe6b4d5d8c0ebf97f2ecd89c64ea1479a7d886474f3b0eb731e",
+      "COPYING.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+      "engine-source.tar.gz": "52046564d029849c417f21223cc7fa5e7662356f9af905d2de453482d8bbbe01"
+    }
+  },
+  {
+    "id": "tuned-safety",
+    "name": "Tuned + king safety (experimental)",
+    "ref": "improve/trapdoor-rules-selfplay",
+    "commit": "5586f02aae08045a022e17c197349a3bdcc75f3e",
+    "build": "tuned-safety",
+    "description": "Pinned 750/42 Fairy-Stockfish with king safety and bounded proof of better outcomes before and at the drop.",
+    "verifiedEquivalentHeads": [
+      "dc92cbe444cc77dceb8d62c2061cb60977bfe2d3",
+      "8b6ef924c5d0dddd739bbc1ed2dc5dfabb19a673",
+      "b90921161fad46c480bdae77ab8b4f926ca46aa7"
+    ],
+    "equivalenceNote": "The reviewed browser artifacts and guard are bound to the same underlying 5586f02 engine with the published UI and adapter; historical replays retain their original artifact hashes.",
+    "guard": "king-safety-v1",
+    "kind": "native-wasm",
+    "available": true,
+    "entry": "./engines/tuned-safety/5586f02aae08-elo-v1/stockfish.js",
+    "source": "./engines/tuned-safety/5586f02aae08-elo-v1/engine-source.tar.gz",
+    "sha256": {
+      "stockfish.js": "72b1dbc33822568056da1c70c60e2164b78d186cec1dbe7da09aab97d1bb80bb",
+      "stockfish.wasm": "bd6a6b83fdff98ff5e7a721f7a64abb9abc7afca59d7aa07849c14ae6ce73e88",
+      "stockfish.worker.js": "5e53987fb26c1fe6b4d5d8c0ebf97f2ecd89c64ea1479a7d886474f3b0eb731e",
+      "COPYING.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+      "engine-source.tar.gz": "52b77f1e7a459b90a4360eb0cac61c8f27d7953de1c137618e4b77a6fc062877"
+    },
+    "strength": {
+      "min": 500,
+      "max": 2850,
+      "entry": "./engines/tuned-safety/5586f02aae08-elo-v1/stockfish.js",
+      "source": "./engines/tuned-safety/5586f02aae08-elo-v1/engine-source.tar.gz",
+      "sha256": {
+        "stockfish.js": "72b1dbc33822568056da1c70c60e2164b78d186cec1dbe7da09aab97d1bb80bb",
+        "stockfish.wasm": "bd6a6b83fdff98ff5e7a721f7a64abb9abc7afca59d7aa07849c14ae6ce73e88",
+        "stockfish.worker.js": "5e53987fb26c1fe6b4d5d8c0ebf97f2ecd89c64ea1479a7d886474f3b0eb731e",
+        "COPYING.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+        "engine-source.tar.gz": "52b77f1e7a459b90a4360eb0cac61c8f27d7953de1c137618e4b77a6fc062877"
+      },
+      "calibration": "Engine target from classical UCI_Elo. Not a verified Trapdoor rating."
+    },
+    "previousArtifact": {
+      "entry": "./engines/tuned-safety/5586f02aae08/stockfish.js",
+      "source": "./engines/tuned-safety/5586f02aae08/engine-source.tar.gz",
+      "sha256": {
+        "stockfish.js": "f232ccc06347fa5b97fe0a585f22a10a02ce7eb69077c5f31b680c35e888e7a8",
+        "stockfish.wasm": "acf7394bb33e37e8898a11158d7f4ac59a288363b17c6e230447de7eb9506686",
+        "stockfish.worker.js": "5e53987fb26c1fe6b4d5d8c0ebf97f2ecd89c64ea1479a7d886474f3b0eb731e",
+        "COPYING.txt": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b",
+        "engine-source.tar.gz": "94afdc6f67fae5cb6a3768db0fcbc648080e297aad05299031f6924dd9e23153"
+      }
+    },
+    "tactics": "trap-tail-v1"
+  }
+]

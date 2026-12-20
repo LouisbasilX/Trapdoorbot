@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Play Trapdoor Chess, watch a live bot duel, or share a private room code.">
+<title>Trapdoorbot · Playtest</title>
+<link rel="stylesheet" href="./app.css">
+<script src="./core.js" defer></script>
+<script src="./engine-refs.js" defer></script>
+<script src="./ui-helpers.js" defer></script>
+<script src="./board-export.js" defer></script>
+<script src="./client.js" defer></script>
+</head>
+<body>
+<main class="shell">
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">T</span> Trapdoorbot</div>
+  <nav aria-label="Game mode" class="nav modes">
+    <button id="tab-solo" data-mode="solo" aria-current="page">Vs bot</button>
+    <button id="tab-friend" data-mode="friend">Friend room</button>
+    <button id="tab-watch" data-mode="watch">Watch</button>
+    <button id="tab-archive" data-mode="archive">Replays</button>
+    <a class="nav-puzzles" href="./puzzles.html">Puzzles</a>
+  </nav>
+</header>
+<div class="grid">
+  <section class="panel board-panel" aria-label="Board">
+    <div class="mobile-phase" aria-hidden="true"><strong id="mobile-phase">Drops after Black’s 12th move</strong><span id="mobile-countdown"></span></div>
+    <div class="clock-strip" id="clock-strip" hidden aria-label="Game clocks">
+      <div id="clock-w"><span>White</span><strong id="clock-white" role="timer">–</strong></div>
+      <div id="clock-b"><span>Black</span><strong id="clock-black" role="timer">–</strong></div>
+    </div>
+    <div id="board" aria-label="Trapdoor Chess board" class="board"></div>
+    <div class="board-foot"><button id="flip" class="button">Flip board</button><span id="review-status" hidden></span></div>
+  </section>
+  <aside class="panel side">
+    <section class="controls" id="solo">
+      <p class="eyebrow" id="engine-eyebrow">Fairy-Stockfish · WebAssembly</p>
+      <h1>Play the trapdoor.</h1>
+      <p class="muted">Choose your side and opponent. Your king has to leave the rim before it drops.</p>
+      <div class="side-choice" role="group" aria-label="Play as">
+        <button type="button" id="play-white" value="w" aria-pressed="true">White</button>
+        <button type="button" id="play-black" value="b" aria-pressed="false">Black</button>
+      </div>
+      <input type="hidden" id="side" value="w">
+      <div class="control"><label for="solo-engine">Opponent</label><select id="solo-engine"></select></div>
+      <div class="control" id="strength-control" hidden><label for="solo-strength">Bot strength</label><select id="solo-strength">
+        <option value="max">Max</option><option value="600">600 Elo</option><option value="900">900 Elo</option><option value="1200">1200 Elo</option>
+        <option value="1500">1500 Elo</option><option value="1800">1800 Elo</option><option value="2100">2100 Elo</option>
+        <option value="2400">2400 Elo</option><option value="2700">2700 Elo</option><option value="2850">2850 Elo</option>
+      </select><span class="small">Bot Elo is a strength target, not a measured Trapdoor rating.</span></div>
+      <div class="actions"><button id="new" class="button primary">New game</button><button id="hint" class="button">Ask for a hint</button></div>
+      <p id="solo-info" class="small"></p>
+    </section>
+    <section class="controls" id="friend" hidden>
+      <div class="eyebrow">REMOTE PLAY</div><h2>Play a friend</h2>
+      <p>Create a room, then share its code or link. The creator plays White. No account required.</p>
+      <div class="fields"><label for="time-control">Clock</label><select id="time-control">
+        <option value="untimed">Untimed</option><option value="3+2">3 min + 2 sec</option>
+        <option value="5+0">5 min</option><option value="10+0">10 min</option><option value="15+10">15 min + 10 sec</option>
+      </select></div>
+      <label class="consent"><input id="rated-room" type="checkbox"> Rated game (Elo)</label>
+      <label class="consent"><input id="consent" type="checkbox"> Allow hints if both players opt in</label>
+      <button id="create-friend" class="button primary">Create room</button>
+      <div class="join"><label for="join-code">Enter room ID</label><div class="buttons"><input id="join-code" autocapitalize="characters" maxlength="22" spellcheck="false" placeholder="Enter code"><button id="join" class="button">Join</button></div></div>
+      <div id="rated-join" class="notice rated-join" hidden><p id="rated-join-text"></p><div class="buttons"><button id="confirm-rated-join" class="button primary" type="button">Join rated game</button><button id="reconnect-rated" class="button" type="button" hidden>Reconnect my seat</button></div></div>
+      <details class="compact" id="ratings-panel"><summary>Player Elo</summary>
+        <p>Rated games use a separate player rating saved on this browser. No rating changes for casual play.</p>
+        <p id="your-rating" class="small"></p><ol id="rating-list" class="ratings-list"></ol><p id="ratings-status" class="small" role="status"></p>
+      </details>
+    </section>
+    <section class="controls" id="watch" hidden>
+      <div class="eyebrow">LIVE ENGINE DUEL</div><h2>Choose both engines</h2>
+      <p>White and Black can use the same engine or different engines. Only the host runs a shared duel; everyone else watches the same moves.</p>
+      <div class="fields"><label for="white-engine">White</label><select id="white-engine"></select><label for="black-engine">Black</label><select id="black-engine"></select></div>
+      <div class="buttons"><button id="watch-local" class="button primary">Watch on this device</button><button id="watch-live" class="button">Share a live duel</button><button id="watch-pause" class="button" hidden>Pause</button></div>
+      <p id="watch-info" class="small"></p>
+    </section>
+    <section class="controls" id="archive" hidden>
+      <div class="eyebrow">FROZEN MATCH EVIDENCE</div><h2>Replay 180 benchmark games</h2>
+      <p>Recorded games, not live analysis. Replays stay here even if a source branch has been renamed or deleted.</p>
+      <ul class="replays">
+        <li><a href="./replays/take-01.html">Take 1: Untuned branch lost, 21–12–27</a></li>
+        <li><a href="./replays/take-02.html">Take 2: Tuned branch won, 53–3–4</a></li>
+        <li><a href="./replays/take-03.html">Take 3: Tuned branch won, 52–4–4</a></li>
+      </ul>
+    </section>
+    <section id="room-pane" class="controls" hidden>
+      <div class="eyebrow">YOUR ROOM</div><h2 id="room-label">Connected</h2>
+      <div id="room-code" class="code" aria-label="Shareable room ID"></div>
+      <p id="room-rating" class="small" hidden></p>
+      <p id="room-summary" class="small"></p>
+      <div class="buttons"><button id="copy" class="button primary">Copy invite link</button><button id="room-hint" class="button" hidden>Practice hint</button><button id="resign-room" class="button" type="button" hidden>Resign</button><button id="leave" class="button">Leave room</button></div>
+      <div id="resign-confirm" class="notice rated-join" hidden><p>Resigning ends the game as a loss.</p><div class="buttons"><button id="resign-yes" type="button" class="button">Confirm resignation</button><button id="resign-no" type="button" class="button">Cancel</button></div></div>
+    </section>
+    <div class="status" role="status"><span id="status"></span><strong id="turn"></strong></div>
+    <p class="actions" id="postgame-review" hidden><button id="open-review" class="button primary" type="button">Review game</button></p>
+    <div id="guard-marker" class="notice guard" aria-live="polite" hidden></div>
+    <div class="phase">
+      <div class="phase-card">
+        <span class="muted">Phase</span>
+        <strong id="phase">Drops after Black’s 12th move</strong>
+        <small id="countdown"></small>
+      </div>
+      <div class="phase-card move-card">
+        <span class="muted">Move</span>
+        <strong id="move-number">1</strong>
+      </div>
+    </div>
+    <section class="move-book" aria-label="Move history">
+      <div class="move-book-header">
+        <div><p class="eyebrow">Move book</p><span id="move-count" class="muted">No moves yet</span></div>
+        <div class="history-controls">
+          <button id="back-move" type="button" aria-label="Previous move" disabled>←</button>
+          <button id="forward-move" type="button" aria-label="Next move" disabled>→</button>
+          <button id="live-position" type="button" class="live-position" hidden>Live</button>
+        </div>
+      </div>
+      <div id="moves" class="move-book-list"></div>
+    </section>
+    <details class="compact">
+      <summary>Settings</summary>
+      <div class="fields"><label for="promotion">Promote to</label><select id="promotion"><option value="q">Queen</option><option value="r">Rook</option><option value="b">Bishop</option><option value="n">Knight</option></select><label for="hint-engine">Hint engine</label><select id="hint-engine"></select><label for="board-style">Board</label><select id="board-style"><option value="sage">Sage</option><option value="slate">Slate</option><option value="oak">Oak</option></select>
+        <label for="piece-style">Pieces</label><select id="piece-style"><option value="classic">Classic</option><option value="tiles">High contrast</option></select></div>
+      <p>Board and piece settings are saved on this device.</p>
+      <div class="actions"><button id="export-png" class="button" type="button">Save board PNG</button><button id="export" class="button" type="button">Download game log</button></div>
+      <p id="export-png-status" class="small" role="status"></p>
+      <details><summary>Rules, credits and diagnostics</summary>
+        <p>Standard chess until Black’s 12th move. Only b2–g7 survive; a fallen king loses. This project treats a double king fall as a draw and promotes to Q/R/B/N on ranks 7/2 after the drop.</p>
+        <p><a href="https://www.chess.com/news/view/announcing-trap-door-chess" rel="noreferrer">Organizer rules</a> · <a href="https://github.com/LouisbasilX/Trapdoorbot" rel="noreferrer">Project source</a></p>
+        <p><a href="./pieces/attribution.txt">Piece artwork: Cburnett, Wikimedia Commons, CC BY-SA 3.0</a></p>
+        <div id="engine-source"></div>
+        <p class="small" id="network">Checking engines…</p>
+        <p><a href="https://github.com/LouisbasilX/Trapdoorbot/releases" rel="noreferrer">GitHub releases</a> · <a href="./king-safety-fixture.html">Recorded king-safety position</a></p>
+      </details>
+    </details>
+  </aside>
+</div>
+</main>
+</body>
+</html>

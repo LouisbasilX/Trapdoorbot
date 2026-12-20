@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Trapdoorbot · King safety example</title>
+<link rel="stylesheet" href="./app.css">
+<script src="./core.js" defer></script>
+<script src="./king-safety-fixture.js" defer></script>
+</head>
+<body>
+<main class="shell">
+<header class="head"><div class="mark" aria-hidden="true">♔</div><div><div class="eyebrow">EXPERIMENTAL PROFILE</div><h1>King safety fixture</h1></div></header>
+<p class="tagline">Take 3, game 17, before White’s seventh move. Recorded Qe2 blocks the king’s only escape from the rim. This is a one-position diagnostic, not a strength match.</p>
+<div class="grid">
+<section class="card"><div class="board-head"><span class="phase">Ply 12 · White to move</span></div><div id="fixture-board" class="board" aria-label="Recorded position"></div></section>
+<section class="card controls"><h2>Run the real engine</h2>
+<p>Feed the archived move into the experimental guard, then let the 750/42 WASM engine select from the guard-approved choices.</p>
+<button id="fixture-run" class="primary">Run constrained search</button>
+<div class="state" role="status" id="fixture-result">Ready</div>
+<p id="fixture-detail" class="small">Only the current game state is used. No room or personal data.</p>
+<p><a href="./">Back to play</a></p>
+</section>
+</div>
+</main>
+</body>
+</html>

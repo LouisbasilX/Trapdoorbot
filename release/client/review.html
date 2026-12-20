@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Game review · Trapdoorbot</title>
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./review.css">
+  <script defer src="./core.js"></script>
+  <script defer src="./review-rules.js"></script>
+  <script defer src="./review-page.js"></script>
+</head>
+<body>
+<main class="shell review-shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">T</span> Trapdoorbot</div>
+    <a class="review-back button" href="./">Back to play</a>
+  </header>
+  <p class="eyebrow">Postgame review</p>
+  <h1>Where the game turned.</h1>
+  <p id="review-result" role="status" class="muted">Loading the completed game…</p>
+  <div id="review-app" class="grid review-grid" hidden>
+    <section class="panel board-panel">
+      <div id="review-board" class="board" role="img" aria-label="Selected game position"></div>
+      <div class="review-nav">
+        <button id="review-first" class="button" type="button" aria-label="First position">Start</button>
+        <button id="review-prev" class="button" type="button" aria-label="Previous move">←</button>
+        <p id="review-position" aria-live="polite"></p>
+        <button id="review-next" class="button" type="button" aria-label="Next move">→</button>
+        <button id="review-last" class="button" type="button" aria-label="Final position">End</button>
+      </div>
+    </section>
+    <aside class="panel side">
+      <div class="review-section">
+        <h2>Advantage</h2>
+        <p class="muted review-small">White above the middle line. Black below it. Gaps are unchecked moves.</p>
+        <svg id="review-graph" viewBox="0 0 340 110" role="img" aria-label="Engine evaluation from White’s perspective"></svg>
+        <p id="review-progress" class="muted review-small" role="status"></p>
+        <div class="review-actions">
+          <button id="review-analyze" class="button primary" type="button">Analyze game</button>
+          <button id="review-stop" class="button" type="button" hidden>Pause analysis</button>
+        </div>
+      </div>
+      <div class="review-section review-summary" id="review-summary" aria-live="polite">
+        <p class="eyebrow" id="review-grade">Starting position</p>
+        <h2 id="review-caption"></h2>
+        <p id="review-explanation" class="muted"></p>
+        <p id="review-line" class="review-line"></p>
+        <p id="review-best" class="review-line"></p>
+      </div>
+      <section aria-label="Move list" class="review-section">
+        <h2>Move book</h2>
+        <div id="review-moves" class="move-book-list"></div>
+      </section>
+      <details><summary class="review-small">How moves are evaluated</summary>
+        <p class="review-small muted">Every sampled move gets a 4,096-node search by the pinned Fairy-Stockfish Trapdoor engine. Move details score from the mover’s perspective. This is an estimate, not an official rating or a chess-site accuracy score. “Trapdoor Brilliant” requires a favorable verified engine line and a proven near-drop trap or evacuation tactic; an ordinary good move or a tiny score difference is not enough.</p>
+        <p id="review-engine" class="review-small muted">Engine validation pending.</p>
+        <p class="review-small muted">Review runs locally. This page receives only completed moves and the result, not room identifiers or seat credentials.</p>
+      </details>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

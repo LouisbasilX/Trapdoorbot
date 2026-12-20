@@ -1,0 +1,29 @@
+--- a/uci.cpp
++++ b/uci.cpp
+@@ -473,6 +473,17 @@
+ }
+ 
+ 
++// 0 leaves the stock engine uncapped. Do not clamp invalid input: the
++// worker distinguishes unsupported/invalid requests from an actual cap.
++extern "C" EMSCRIPTEN_KEEPALIVE int trapdoor_set_strength_elo(int elo) {
++    if (elo != 0 && (elo < 500 || elo > 2850))
++        return -1;
++    if (elo != 0)
++        Options["UCI_Elo"] = std::to_string(elo);
++    Options["UCI_LimitStrength"] = std::string(elo == 0 ? "false" : "true");
++    return int(Options["UCI_LimitStrength"]) ? int(Options["UCI_Elo"]) : 0;
++}
++
+ extern "C" EMSCRIPTEN_KEEPALIVE void trapdoor_search(const char* moves, unsigned nodes) {
+     Position pos;
+     StateListPtr states;
+--- a/build-playtest.sh
++++ b/build-playtest.sh
+@@ -13,5 +13,5 @@
+  -sMODULARIZE=1 -sEXPORT_NAME=TrapdoorWasm -sENVIRONMENT=worker,node -sINVOKE_RUN=0 \
+  -sPTHREAD_POOL_SIZE=2 -sSTACK_SIZE=8388608 -sDEFAULT_PTHREAD_STACK_SIZE=8388608 \
+  -sINITIAL_MEMORY=134217728 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=536870912 \
+- -sEXPORTED_FUNCTIONS='["_trapdoor_init","_trapdoor_search","_malloc","_free"]' \
++ -sEXPORTED_FUNCTIONS='["_trapdoor_init","_trapdoor_set_strength_elo","_trapdoor_search","_malloc","_free"]' \
+  -sEXPORTED_RUNTIME_METHODS='["ccall"]'

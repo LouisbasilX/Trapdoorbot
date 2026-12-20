@@ -1,0 +1,34 @@
+--- a/uci.cpp
++++ b/uci.cpp
+@@ -473,6 +473,17 @@
+ }
+ 
+ 
++// 0 leaves the stock engine uncapped. Do not clamp invalid input: the
++// worker distinguishes unsupported/invalid requests from an actual cap.
++extern "C" EMSCRIPTEN_KEEPALIVE int trapdoor_set_strength_elo(int elo) {
++    if (elo != 0 && (elo < 500 || elo > 2850))
++        return -1;
++    if (elo != 0)
++        Options["UCI_Elo"] = std::to_string(elo);
++    Options["UCI_LimitStrength"] = std::string(elo == 0 ? "false" : "true");
++    return int(Options["UCI_LimitStrength"]) ? int(Options["UCI_Elo"]) : 0;
++}
++
+ extern "C" EMSCRIPTEN_KEEPALIVE void trapdoor_search(const char* moves, unsigned nodes) {
+     Position pos;
+     StateListPtr states;
+--- a/build-playtest.sh
++++ b/build-playtest.sh
+@@ -9,9 +9,9 @@
+ compile() { em++ -std=c++17 -O3 -pthread -DNDEBUG -DUSE_PTHREADS -DIS_64BIT -DNO_PREFETCH -DNNUE_EMBEDDING_OFF -c "$1" -o "build/${1//\//_}.o"; }
+ export -f compile
+ printf '%s\n' "${SOURCES[@]}" | xargs -P "${TRAP_BUILD_JOBS:-5}" -I{} bash -c 'compile "$1"' _ '{}'
+-exports='["_trapdoor_init","_trapdoor_search","_malloc","_free"]'
++exports='["_trapdoor_init","_trapdoor_set_strength_elo","_trapdoor_search","_malloc","_free"]'
+ if [ "${2:-}" = tuned-safety ]; then
+- exports='["_trapdoor_init","_trapdoor_search","_trapdoor_search_allowed","_malloc","_free"]'
++ exports='["_trapdoor_init","_trapdoor_set_strength_elo","_trapdoor_search","_trapdoor_search_allowed","_malloc","_free"]'
+ fi
+ em++ -O3 -pthread build/*.o -o "$out/stockfish.js" \
+  -sMODULARIZE=1 -sEXPORT_NAME=TrapdoorWasm -sENVIRONMENT=worker,node -sINVOKE_RUN=0 \

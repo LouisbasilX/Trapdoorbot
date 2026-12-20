@@ -22,3 +22,16 @@ Run npm test with the three existing benchmark datasets in the canonical sibling
 
 Cloudflare publishes separate free Workers request and D1 row quotas. This is a small playtest, not an unlimited public service. Client polling pauses in background tabs. Confirm the deployed provider's actual plan before broader promotion.
 
+
+## Timed and rated human play
+
+Supported clock presets: untimed, 1+0, 3+2, 5+0, 5+3, 10+0, 15+10, 30+0. The clock starts when a guest joins (never on room creation). Server-received legal moves subtract elapsed milliseconds and add the selected increment to the mover. Browser clocks are display estimates based on snapshots; only the server decides flags. Flags are committed on the next authenticated room action or refresh, not by a background process. A finished game always stays finished. Deliberately choose another preset by making a new room, not changing the clock midgame.
+
+Rated play is explicit and human-only. Create a persistent anonymous ranking identity with POST /api/players and JSON {}. It returns a private token and {player}; the profile can be restored by GET /api/players with Bearer token. For rated create and join, use the private token only in X-Player-Token. POST /api/rooms/preview {room} returns only invitation metadata so joiners can consent to the time control and rating. Both seats must affirm rated, have valid different identities, and cannot enable site hints. A solo/offline engine game, spectator room, unrated game, unplayed flag/resign, or safety move limit never updates Elo. Match results count after both sides have played. A no-account identity is a device credential, not a verified person; changing devices without the saved token loses access, and consenting players are not protected against users deliberately creating new identities or arranging artificial games. No prizes or competitive standings should rely on this playtest ranking.
+
+POST /api/rooms/reconnect {room} with the saved player token recovers only that identity's rated seat and rotates its seat token. It does not reset the clock, replay history, or restart a finished game. Casual reconnect uses the original seat token. POST /api/rooms/resign {version} with current room credentials allows only a seated human after joining, without advancing a move. Stale and duplicate requests are rejected without changing the result. A clock flag already reached before a resignation is adjudicated first.
+
+New room snapshots include timeControl, rated, clock with whiteMs, blackMs, running (w, b or null), incrementMs and serverNow (epoch milliseconds), and sanitized player stats. Rating outcome is separate: null or {whiteBefore,blackBefore,whiteDelta,blackDelta,whiteAfter,blackAfter}. GET /api/ratings returns the top 50 completed-rated-game identities sorted by Elo; no credentials, origins, or internal profile IDs. Public pseudonymous labels and aggregate game totals are visible. The commit-time ledger uses 1200 initial Elo, K=32, opposite integer deltas, and a one-row-per-room trigger. Exact integer rounding thresholds replace SQL POWER, which D1 does not allow.
+
+Use migration drizzle/0002_trapdoor_clocks_and_elo.sql after 0001; never reorder applied migrations. Local testing previews use an isolated ephemeral D1 DB. This migration is additive: rooms created under 0001 remain casual and untimed.
+

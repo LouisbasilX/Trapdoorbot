@@ -60,7 +60,7 @@ return new Response(bytes,{headers});
 const {build}=await import('esbuild');
 await mkdir(output,{recursive:true});
 await writeFile(join(output,'room-api.temporary.mjs'),api);
-const entry='import api from "./room-api.temporary.mjs";\nconst tdAssets='+JSON.stringify(assets)+';\nexport default {async fetch(request,env,ctx){ const url=new URL(request.url); if(url.pathname==="/api/engine-refs" || url.pathname==="/api/rooms" || url.pathname.startsWith("/api/rooms/")) return api.fetch(request,env,ctx);\ntry {\n'+STATIC_WORKER+'\n} catch { return new Response("Invalid asset URL",{status:400,headers:{"referrer-policy":"no-referrer"}}); } }};';
+const entry='import api from "./room-api.temporary.mjs";\nconst tdAssets='+JSON.stringify(assets)+';\nexport default {async fetch(request,env,ctx){ const url=new URL(request.url); if(url.pathname==="/api/engine-refs" || url.pathname==="/api/players" || url.pathname==="/api/ratings" || url.pathname==="/api/rooms" || url.pathname.startsWith("/api/rooms/")) return api.fetch(request,env,ctx);\ntry {\n'+STATIC_WORKER+'\n} catch { return new Response("Invalid asset URL",{status:400,headers:{"referrer-policy":"no-referrer"}}); } }};';
 await build({stdin:{contents:entry,resolveDir:output,sourcefile:'trapdoor-playtest-entry.mjs'}, outfile:join(output,'index.js'),bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'inline'});
 const {unlink}=await import('node:fs/promises');
 await unlink(join(output,'room-api.temporary.mjs'));
