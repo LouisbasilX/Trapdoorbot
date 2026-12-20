@@ -1,0 +1,229 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import ChessBoard from '../components/ChessBoard';
+import MoveBook from '../components/MoveBook';
+import {
+  TrapdoorGame,
+  type Color,
+  type PromotionPiece,
+  type Square,
+  type TrapdoorMove,
+} from '../engine/trapdoorRules';
+
+export default function PlayPage() {
+  const [game, setGame] = useState(() => new TrapdoorGame());
+  const gameRef = useRef(game);
+  const workerRef = useRef<Worker | null>(null);
+  const [selected, setSelected] = useState<Square | null>(null);
+  const [promotion, setPromotion] = useState<PromotionPiece>('q');
+  const [playerColor, setPlayerColor] = useState<Color>('w');
+  const [thinking, setThinking] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    const worker = new Worker(new URL('../workers/engine.worker.ts', import.meta.url));
+    workerRef.current = worker;
+    worker.onmessage = (event: MessageEvent<{ move: TrapdoorMove | null }>) => {
+      const current = gameRef.current;
+      if (event.data.move) current.move(event.data.move.uci);
+      setSelected(null);
+      setThinking(false);
+      setRevision((value) => value + 1);
+    };
+    return () => worker.terminate();
+  }, []);
+
+  const targets = useMemo(() => {
+    if (!selected) return [];
+    return game.moves({ square: selected }).map((move) => move.to);
+  }, [game, selected, revision]);
+
+  function refresh(next: TrapdoorGame) {
+    gameRef.current = next;
+    setGame(next);
+    setRevision((value) => value + 1);
+  }
+
+  function askEngine() {
+    setThinking(true);
+    workerRef.current?.postMessage({
+      fen: gameRef.current.fen(),
+      movetime: 300,
+    });
+  }
+
+  function chooseSide(color: Color) {
+    setPlayerColor(color);
+    setThinking(false);
+    setSelected(null);
+    const next = new TrapdoorGame();
+    refresh(next);
+    if (color === 'b') {
+      setThinking(true);
+      workerRef.current?.postMessage({
+        fen: next.fen(),
+        movetime: 300,
+      });
+    }
+  }
+
+  function onSquareClick(square: Square) {
+    if (thinking || game.isGameOver()) return;
+    const piece = game.get(square);
+    const targetMove = game
+      .moves({ square: selected ?? undefined })
+      .find((move) => move.to === square);
+
+    if (selected && targetMove) {
+      const move = game.move(
+        targetMove.promotion
+          ? { from: selected, to: square, promotion }
+          : { from: selected, to: square },
+      );
+      if (move) {
+        setSelected(null);
+        refresh(game);
+        if (!game.isGameOver() && game.turn() !== playerColor) askEngine();
+      }
+      return;
+    }
+
+    if (piece?.color === game.turn()) setSelected(square);
+    else setSelected(null);
+  }
+
+  function reset() {
+    setThinking(false);
+    setSelected(null);
+    refresh(new TrapdoorGame());
+  }
+
+  function undo() {
+    if (thinking) return;
+    game.undo();
+    setSelected(null);
+    refresh(game);
+  }
+
+  function forward() {
+    if (thinking) return;
+    game.redo();
+    setSelected(null);
+    refresh(game);
+  }
+
+  function navigate(index: number) {
+    if (thinking) return;
+    game.goToPly(index);
+    setSelected(null);
+    refresh(game);
+  }
+
+  const status = game.result?.reason ?? (thinking ? 'Engine is thinking...' : 'Your move');
+  const phase = game.isSwept ? '6x6 phase' : `${game.pliesUntilSweep} plies to the drop`;
+
+  return (
+    <main className="shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark">T</span>
+          Trapdoorbot
+        </div>
+        <nav className="nav">
+          <Link className="active" href="/">Play</Link>
+          <Link href="/lab">Self-play lab</Link>
+        </nav>
+      </header>
+
+      <div className="grid">
+        <section className="panel board-panel">
+          <ChessBoard
+            board={game.board()}
+            selected={selected}
+            targets={targets}
+            swept={game.isSwept}
+            disabled={thinking || game.isGameOver()}
+            onSquareClick={onSquareClick}
+          />
+        </section>
+
+        <aside className="panel side">
+          <p className="eyebrow">Fairy-Stockfish · WebAssembly</p>
+          <h1>Play the trapdoor.</h1>
+          <p className="muted">
+            Choose your side. The engine searches locally in a Web Worker, so the board stays responsive.
+          </p>
+
+          <p className="muted" style={{ marginBottom: 7 }}>
+            Play as
+          </p>
+          <div className="side-choice">
+            {(['w', 'b'] as Color[]).map((color) => (
+              <button
+                key={color}
+                type="button"
+                className={playerColor === color ? 'active' : ''}
+                onClick={() => chooseSide(color)}
+              >
+                {color === 'w' ? 'White' : 'Black'}
+              </button>
+            ))}
+          </div>
+
+          <div className="status">
+            <span>{status}</span>
+            <strong>{game.turn() === 'w' ? 'White' : 'Black'}</strong>
+          </div>
+
+          <div className="phase">
+            <div>
+              <span className="muted">Phase</span>
+              <strong>{phase}</strong>
+            </div>
+
+            <MoveBook
+              moves={game.historyFull()}
+              currentIndex={game.historyIndex}
+              disabled={thinking}
+              onNavigate={navigate}
+              onBack={undo}
+              onForward={forward}
+            />
+            <div>
+              <span className="muted">Ply</span>
+              <strong>{game.ply}</strong>
+            </div>
+          </div>
+
+          <p className="muted" style={{ marginTop: 16 }}>
+            Promotion piece
+          </p>
+          <div className="promotion">
+            {(['q', 'r', 'b', 'n'] as PromotionPiece[]).map((piece) => (
+              <button
+                key={piece}
+                type="button"
+                className={promotion === piece ? 'active' : ''}
+                onClick={() => setPromotion(piece)}
+              >
+                {piece.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <div className="actions">
+            <button className="button primary" type="button" onClick={reset}>
+              New game
+            </button>
+          </div>
+
+          <div className="notice">
+            This is the patched Fairy-Stockfish WASM engine with Trapdoor rules.
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}

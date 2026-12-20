@@ -1,16 +1,14 @@
-node_modules/
-.next/
-out/
-dist/
+tools/emsdk/
+**/node_modules/
+web/.next/
+**/build/
+**/__pycache__/
+*.pyc
+*.pyd
+*.o
+*.a
+*.obj
+*.exe
 *.log
-.DS_Store
-# engine build output (rebuilt by scripts/build-native.sh)
-engine/bin/*
-!engine/bin/.gitkeep
-# training artefacts - big, keep out of git
-training/data/
+.env*
 training/runs/
-*.binpack
-*.bin
-*.nnue
-!training/nets/*.nnue

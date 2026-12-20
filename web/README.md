@@ -1,12 +1,37 @@
-# web/
+# Trapdoorbot web app
 
-Next.js (App Router) + TypeScript + Tailwind app.
+The web app has two first-phase surfaces:
+
+- `/` - play Trapdoor Chess against a local browser engine.
+- `/lab` - run randomized self-play in a Web Worker and save adaptive piece weights.
+
+The play view loads the patched Fairy-Stockfish WASM engine in a Web Worker. It supports playing
+either White or Black.
+
+## Run
 
 ```bash
 cd web
-npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"
-npm install chess.js react-chessboard lucide-react
+npm install
+npm run dev
 ```
-`src/engine/trapdoorRules.ts` is already here: the rules wrapper (`TrapdoorGame`). It is also the **oracle**
-the C++ engine is validated against, so keep it correct and tested.
-create-next-app may ask about overwriting files; keep `src/engine/trapdoorRules.ts`.
+
+Open `http://localhost:3000`.
+
+## Validate
+
+```bash
+npm run typecheck
+npm run build
+```
+
+## Architecture
+
+- `src/engine/trapdoorRules.ts` - rules oracle and game state.
+- `src/engine/engine.ts` - adaptive heuristic used by the self-play lab.
+- `src/workers/engine.worker.ts` - Fairy-Stockfish WASM UCI worker.
+- `src/workers/selfplay.worker.ts` - million-game self-play worker.
+- `src/lib/engineStorage.ts` - persisted learned weights.
+
+The lab's learned weights are saved to browser local storage. The play view loads the WASM package
+from `public/engine`.

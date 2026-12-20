@@ -219,6 +219,7 @@ export class TrapdoorGame {
   private _swept!: boolean;
   private _result!: GameResult | null;
   private snapshots!: Snapshot[];
+  private redoSnapshots!: Snapshot[];
 
   /** @throws if `fen` is not a valid chess.js position. */
   constructor(fen: string = START_FEN) {
@@ -236,6 +237,7 @@ export class TrapdoorGame {
     this._swept = false;
     this._result = null;
     this.snapshots = [];
+    this.redoSnapshots = [];
 
     let result: GameResult | null = null;
     if (this._ply >= SWEEP_PLY) result = this.applySweep();
@@ -260,6 +262,7 @@ export class TrapdoorGame {
     g._swept = this._swept;
     g._result = this._result;
     g.snapshots = this.snapshots.map((s) => ({ ...s, native: false }));
+    g.redoSnapshots = this.redoSnapshots.map((s) => ({ ...s, native: false }));
     return g;
   }
 
@@ -331,6 +334,33 @@ export class TrapdoorGame {
     return this.snapshots.slice(1).map((s) => s.move!);
   }
 
+  /** Full move list, including moves available by stepping forward. */
+  historyFull(): TrapdoorMove[] {
+    return [
+      ...this.snapshots.slice(1).map((s) => s.move!),
+      ...this.redoSnapshots
+        .slice()
+        .reverse()
+        .map((s) => s.move!),
+    ];
+  }
+
+  get historyIndex(): number {
+    return this.snapshots.length - 1;
+  }
+
+  get historyLength(): number {
+    return this.snapshots.length - 1 + this.redoSnapshots.length;
+  }
+
+  get canUndo(): boolean {
+    return this.snapshots.length > 1;
+  }
+
+  get canRedo(): boolean {
+    return this.redoSnapshots.length > 0;
+  }
+
   /* ----------------------------- moves ------------------------------ */
 
   /** Legal moves for the side to move ([] when the game is over). */
@@ -370,7 +400,31 @@ export class TrapdoorGame {
     this._ply = prev.ply;
     this._swept = prev.swept;
     this._result = prev.result;
+    this.redoSnapshots.push(popped);
     return popped.move;
+  }
+
+  /** Step forward through previously undone moves. */
+  redo(): TrapdoorMove | null {
+    const snap = this.redoSnapshots.pop();
+    if (!snap) return null;
+
+    const rebuilt = makeChess(snap.fen);
+    this.chess = rebuilt ?? new Chess();
+    this.currentFen = snap.fen;
+    this._ply = snap.ply;
+    this._swept = snap.swept;
+    this._result = snap.result;
+    snap.native = false;
+    this.snapshots.push(snap);
+    return snap.move;
+  }
+
+  /** Move the history cursor to an absolute move index (0 = initial position). */
+  goToPly(index: number): void {
+    const target = Math.max(0, Math.min(Math.trunc(index), this.historyLength));
+    while (this.historyIndex > target) this.undo();
+    while (this.historyIndex < target) this.redo();
   }
 
   /* ---------------------------- internals --------------------------- */
@@ -502,6 +556,7 @@ export class TrapdoorGame {
     const snap = this.takeSnapshot(record);
     snap.native = !synthetic;
     this.snapshots.push(snap);
+    this.redoSnapshots = [];
 
     // 1) Judge the position as it stands (this is the pre-sweep position at ply 24).
     let result = this.evaluate();

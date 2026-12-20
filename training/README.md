@@ -1,4 +1,4 @@
-# training/ (stage 3 — nothing here yet)
+# training/
 
 Planned pipeline (details in ../docs/PLAN.md):
 
@@ -8,3 +8,15 @@ Planned pipeline (details in ../docs/PLAN.md):
 4. SPRT-test each net against the previous one before accepting it.
 
 Large artefacts (`data/`, `runs/`, `*.binpack`) are git-ignored. Accepted nets go in `training/nets/`.
+
+## Trapdoor CPU training
+
+Build the data generator in `variant-nnue-tools/src`, then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File training/run-trapdoor-training.ps1 -InstallDependencies
+```
+
+The script generates Trapdoor training/validation data, builds the C++ data loader, trains a CPU
+network, serializes it to `training/nets/trapdoor-v1.nnue`, and leaves logs in
+`training/runs/trapdoor-v1`.
