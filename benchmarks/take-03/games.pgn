@@ -1,0 +1,779 @@
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "1"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "1"]
+[Termination "king-fell"]
+
+1. b3 c5 2. g4 Nc6 3. Bh3 h5 4. e3 hxg4 5. Qxg4 d5 6. Qg3 Nf6 7. Bxc8 Qxc8 8. Nc3 Nb4 9. Bb2 d4 10. Ke2 Nxc2 11. Nf3 Rh4 12. Qc7 d3 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "2"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "1"]
+[Termination "checkmate"]
+
+1. b3 c5 2. g4 Nc6 3. Bh3 h5 4. g5 d5 5. Bxc8 Qxc8 6. d3 e5 7. c4 Qg4 8. Nf3 Bd6 9. cxd5 Nd4 10. Nc3 Kd7 11. Nxd4 cxd4 12. Kd2 Ne7 13. f3 Qf4+ 14. Kc2 dxc3 15. e3 Qxe3 16. b4 Qd2+ 17. Kb3 c2=Q# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "3"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "2"]
+[Termination "checkmate"]
+
+1. b3 b6 2. f4 b5 3. e3 Bb7 4. Bb2 e6 5. Bxb5 Bxg2 6. Kf2 Bxh1 7. Nf3 Bxf3 8. Qxf3 c6 9. Bd3 Qb6 10. Nc3 Qd8 11. Ne4 Ke7 12. Qg3 Nf6 13. Qg5 d5 14. Bxf6+ Kd7 15. Nc5+ Kc7 16. Bd4 Kb6 17. Qe7 e5 18. Qb7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "4"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "2"]
+[Termination "checkmate"]
+
+1. b3 b6 2. f4 b5 3. e3 Bb7 4. Nf3 e6 5. Bxb5 Qf6 6. Nc3 a6 7. Be2 Nc6 8. Bb2 Bd6 9. Bd3 Nh6 10. a3 Ke7 11. Ke2 Ng4 12. Nd5+ exd5 13. Bxf6+ Kxf6 14. c3 g6 15. b4 Kg7 16. g3 Nf6 17. Ng5 Ne7 18. Nf3 Ne4 19. g4 f6 20. Bb5 Bc6 21. Bd3 Bb7 22. Nd4 g5 23. Bb5 c6 24. fxg5 cxb5 25. gxf6+ Kxf6 26. Nxb5 Be5 27. Nd4 Bxd4 28. exd4 Bc6 29. Kd3 Bb5+ 30. Ke3 Kg5 31. d3 Nxc3 32. Kd2 Ne4+ 33. Ke3 Nd6 34. Kd2 Ng6 35. Kc2 Nf4 36. Kb2 Nxd3+ 37. Kc3 Ne4+ 38. Kb3 Bc4+ 39. Kc2 Nxb4+ 40. Kb2 Nc6 41. Kc2 Nxd4+ 42. Kb2 Ne6 43. Kc2 d4 44. Kb2 d6 45. Kc2 d3+ 46. Kb2 d2=Q# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "5"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "3"]
+[Termination "king-fell"]
+
+1. g3 d5 2. c4 Nd7 3. d4 Nb6 4. c5 Nd7 5. Qb3 e5 6. Nf3 e4 7. Bg5 Ne7 8. Nc3 c6 9. Kd2 Nf6 10. Bxf6 exf3 11. exf3 Bd7 12. Bd3 a6 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "6"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "3"]
+[Termination "king-fell"]
+
+1. g3 d5 2. c4 Nd7 3. d4 Nb6 4. c5 Nc4 5. b3 Qd7 6. Nc3 e5 7. bxc4 Bxc5 8. Bh3 f5 9. dxc5 d4 10. c6 bxc6 11. Nf3 dxc3 12. a3 Kf7 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "7"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "4"]
+[Termination "checkmate"]
+
+1. Nf3 e5 2. d3 Qf6 3. Be3 Bb4+ 4. c3 Be7 5. Qb3 d6 6. Na3 a6 7. Kd2 Nc6 8. g3 Nh6 9. Nc4 Ng4 10. Bg2 a5 11. Nfxe5 Bf8 12. Qxb7 Ke7 13. Qxc7+ Ke6 14. Qd7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "8"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "4"]
+[Termination "checkmate"]
+
+1. Nf3 e5 2. d3 Qf6 3. Be3 Bb4+ 4. Nbd2 Bxd2+ 5. Bxd2 Nc6 6. e4 Nge7 7. c3 d6 8. Qc2 Bg4 9. Be2 Kd7 10. Be3 Bxf3 11. Kd2 Bxe2 12. Kxe2 Qe6 13. f3 f5 14. g3 d5 15. b4 b5 16. Bc5 d4 17. c4 fxe4 18. fxe4 Qg6 19. Kf2 bxc4 20. Qxc4 Qg5 21. g4 Qd2+ 22. Kf3 Qg5 23. b5 Qf4+ 24. Kg2 Qxg4+ 25. Kf2 Qg6 26. Kf3 Qf6+ 27. Kg2 g5 28. bxc6+ Qxc6 29. Kg3 Qe6 30. Qc2 Qf6 31. Bb4 Qf4+ 32. Kg2 g4 33. Qe2 Ng6 34. Bd2 c5 35. Qf2 Qxf2+ 36. Kxf2 Nf4 37. Kg3 Nxd3 38. Kxg4 c4 39. Bb4 Nxb4 40. Kf5 Kd6 41. Kg5 d3 42. Kf6 d2=Q 43. Kf5 Qf4+ 44. Kg6 Ke6 45. Kg7 Qg4# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "9"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "5"]
+[Termination "checkmate"]
+
+1. g3 c5 2. d3 f6 3. Kd2 h5 4. Nc3 d5 5. e3 e5 6. Qe2 d4 7. exd4 cxd4 8. Qe4 Ne7 9. Bg2 Nbc6 10. Nf3 Qb6 11. Nd5 Nxd5 12. Nxe5 Ke7 13. Nxc6+ Kd6 14. Qxd5+ Kc7 15. Qf7+ Kd6 16. Qe7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "10"]
+[White "Main"]
+[Black "Branch"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "5"]
+[Termination "checkmate"]
+
+1. g3 c5 2. d3 f6 3. Kd2 h5 4. c4 Kf7 5. Nc3 Qb6 6. b3 Nc6 7. Bg2 e6 8. Nh3 Nb4 9. e3 d5 10. Qf3 Bd7 11. Ng5+ Kg6 12. Nxe6 Qxe6 13. cxd5 Qe5 14. Qe4+ Bf5 15. Qxe5 fxe5 16. d6 Kf6 17. Be4 Bg4 18. f3 Bd7 19. Bxb7 Ke6 20. Ne4 Bb5 21. f4 g6 22. Nxc5+ Kxd6 23. fxe5+ Kxe5 24. d4+ Kd6 25. Kc3 Nd5+ 26. Bxd5 Kxd5 27. e4+ Kd6 28. e5+ Kd5 29. e6 Kd6 30. d5 Be2 31. b4 Bf3 32. Nb7+ Ke7 33. Kd4 g5 34. Ke5 Bxd5 35. Kxd5 g4 36. b5 Kf6 37. b6 Ke7 38. Nc5 Kf6 39. Ne4+ Kg7 40. b7=Q+ Kg6 41. Qf7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "11"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "6"]
+[Termination "king-fell"]
+
+1. c4 e5 2. Qa4 Ke7 3. g3 c5 4. d4 exd4 5. Qc2 Nf6 6. Bg2 h6 7. Nc3 dxc3 8. Bf4 cxb2 9. Qxb2 Qa5+ 10. Kd1 Kd8 11. Kc2 d5 12. Qxb7 d4 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "12"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "6"]
+[Termination "king-fell"]
+
+1. c4 e5 2. Qa4 Ke7 3. g3 c5 4. d3 Nf6 5. Nc3 h6 6. Nd5+ Nxd5 7. cxd5 d6 8. Bg2 Qb6 9. Qc4 Bf5 10. Bf1 Qa5+ 11. Kd1 Bxd3 12. a3 e4 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "13"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "7"]
+[Termination "king-fell"]
+
+1. b3 Nc6 2. Na3 Nd4 3. e4 b5 4. Nxb5 Nxb5 5. Bxb5 Bb7 6. Qe2 Nf6 7. Nf3 Bxe4 8. Bd3 Bb7 9. Qe5 e6 10. Ke2 Qb8 11. Bb2 Nh5 12. Qg5 e5 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "14"]
+[White "Main"]
+[Black "Branch"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "7"]
+[Termination "checkmate"]
+
+1. b3 Nc6 2. Na3 Nd4 3. e4 b5 4. Bb2 Nf6 5. e5 c5 6. exf6 exf6 7. Bxd4 cxd4 8. Qe2+ Qe7 9. Nxb5 Ba6 10. Qxe7+ Kxe7 11. Bd3 Bxb5 12. Ke2 Bc6 13. f3 Bd5 14. b4 Kd6 15. Bb5 Be6 16. Kd3 Ke5 17. f4+ Kd5 18. Bc4+ Kd6 19. Kxd4 g5 20. Be2 gxf4 21. c4 Kc7 22. c5 d6 23. b5 Kd7 24. Bf3 d5 25. Bxd5 Bxd5 26. Kxd5 f5 27. c6+ Ke7 28. c7=Q+ Kf6 29. Qxf4 Kg6 30. Ke5 f6+ 31. Ke6 Kg7 32. Qg3# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "15"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "8"]
+[Termination "king-fell"]
+
+1. d4 g6 2. e4 Bh6 3. Ke2 f6 4. Nc3 e5 5. Nf3 d6 6. Qd3 a6 7. Bxh6 Nxh6 8. dxe5 fxe5 9. Rd1 Nc6 10. Rd2 Nb4 11. Qc4 Nd3 12. Qe6+ Bxe6 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "16"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "8"]
+[Termination "checkmate"]
+
+1. d4 g6 2. e4 Bh6 3. Ke2 f6 4. Nc3 d6 5. Ke1 Qd7 6. h4 Nc6 7. d5 Nb4 8. Qe2 Kf7 9. a3 c5 10. Bxh6 Nxc2+ 11. Qxc2 Nxh6 12. Kd2 Ng4 13. f3 Ne5 14. f4 Ng4 15. Qd3 f5 16. g3 Kg7 17. exf5 Qxf5 18. Qe2 Kf7 19. Qe4 Nf6 20. Qc4 g5 21. Qd3 Qxd3+ 22. Kxd3 gxf4 23. gxf4 Kg6 24. Kc4 Kf5 25. b3 Kxf4 26. b4 cxb4 27. Kxb4 Ke3 28. Kc4 Nd7 29. Kb3 Kd4 30. Kb4 Nf6 31. Nb5+ Kxd5 32. Kc3 e5 33. Nc7+ Kc6 34. Ne6 Ne4+ 35. Kc2 b5 36. Ng7 d5 37. Nf5 Kc5 38. Ne7 Nf6 39. Ng6 e4 40. Kb3 e3 41. Nf4 d4 42. Nd3+ Kd6 43. Nf4 Nd5 44. Ne2 d3 45. Ng3 Ke5 46. Ne4 Kxe4 47. Kb2 d2=Q+ 48. Kb3 Qc3# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "17"]
+[White "Branch"]
+[Black "Main"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "9"]
+[Termination "king-fell"]
+
+1. g3 e5 2. e4 Qg5 3. Bh3 Bb4 4. Nf3 Qh5 5. Bg2 d5 6. exd5 e4 7. Qe2 Nf6 8. Nc3 Bxc3 9. d6 Ba5 10. Nd4 cxd6 11. Qxh5 Bg4 12. Nf5 Kd7 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "18"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "9"]
+[Termination "checkmate"]
+
+1. g3 e5 2. e4 Qg5 3. Bh3 Bb4 4. a3 Be7 5. d3 Qg6 6. Nc3 Nc6 7. Bf5 Qf6 8. Nf3 d5 9. Nxd5 Qd6 10. Bxc8 Rxc8 11. d4 Kd7 12. Kd2 Nf6 13. Nxf6+ Bxf6 14. d5 Ne7 15. b3 Qc5 16. Ke2 Qxc2+ 17. Nd2 Bg5 18. f4 exf4 19. d6 f3+ 20. Kf2 Qxd2+ 21. Kxf3 Qd3+ 22. Kg4 f5+ 23. exf5 Qxf5# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "19"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "10"]
+[Termination "checkmate"]
+
+1. b3 Nf6 2. Nc3 Nd5 3. Rb1 Nb4 4. a3 N4c6 5. Nf3 d5 6. d4 Bf5 7. Rb2 e6 8. g4 Bxg4 9. Qd3 Bxa3 10. Kd2 Qf6 11. Nxd5 exd5 12. Qe4+ Kd7 13. Qxg4+ Qe6 14. Qxg7 b5 15. b4 Qe7 16. Ne5+ Nxe5 17. dxe5 Kc6 18. Rb3 Kb7 19. Qf6 Qe6 20. Qxe6 fxe6 21. Rg3 Kc6 22. f4 Kd7 23. Rg7+ Kc6 24. Ke3 Kb6 25. Rg6 Kb7 26. Rxe6 c6 27. f5 Kc7 28. Kd4 c5+ 29. Kxc5 Kd7 30. Rg6 d4 31. Rg7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "20"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "10"]
+[Termination "checkmate"]
+
+1. b3 Nf6 2. Nc3 Nd5 3. Rb1 Nb4 4. a3 N4c6 5. d4 d5 6. e3 Qd7 7. b4 a5 8. b5 e5 9. Nf3 Bb4 10. axb4 Ke7 11. Rb3 Nxd4 12. Kd2 Nxb3+ 13. cxb3 f6 14. b6 cxb6 15. Ke2 d4 16. exd4 exd4 17. Ne4 Qb5+ 18. Kd2 Qxb4+ 19. Kd3 Qxb3+ 20. Kxd4 b5 21. Ng3 Qc4+ 22. Ke3 b4 23. Nd4 b3 24. Nxb3 Qxb3+ 25. Kd2 Qd5+ 26. Kc3 Qc5+ 27. Kd3 Qxf2 28. Ne4 Qxg2 29. Nc3 f5 30. Kc4 g5 31. Nd5+ Kd6 32. Nf6 g4 33. Nd5 Qxd5+ 34. Kc3 g3 35. Kb2 g2=Q+ 36. Kc3 Qgd2# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "21"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "11"]
+[Termination "king-fell"]
+
+1. Nc3 b6 2. b4 a5 3. h3 Ra6 4. b5 Ra7 5. Nf3 d5 6. e4 dxe4 7. Bc4 exf3 8. Qxf3 e6 9. Ke2 Nf6 10. Bb2 Qd7 11. Ne4 Nxe4 12. Qa3 a4 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "22"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "11"]
+[Termination "king-fell"]
+
+1. Nc3 b6 2. b4 a5 3. h3 Ra6 4. b5 Ra7 5. e4 e5 6. Nf3 Qe7 7. Bc4 Bb7 8. a4 d5 9. Ba3 Qf6 10. Bxf8 Kd7 11. Bxd5 Qxf3 12. d3 c6 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "23"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "12"]
+[Termination "checkmate"]
+
+1. d4 e6 2. a4 Ne7 3. h3 Nd5 4. e4 Ne7 5. Qd3 Nbc6 6. Nf3 d5 7. Nc3 dxe4 8. Nxe4 f5 9. Nc3 Nd5 10. Be3 f4 11. Kd2 Ke7 12. Be2 Qd6 13. Qg6 fxe3+ 14. fxe3 Qb4 15. Ng5 Nxd4 16. Qxg7+ Kd6 17. exd4 Kc6 18. Nxe6 Qd6 19. Bb5+ Kb6 20. Nxd5+ Kxb5 21. Nexc7+ Kc6 22. c4 b6 23. g4 Qd7 24. Qxd7+ Kxd7 25. g5 b5 26. cxb5 Kd6 27. g6 Kd7 28. g7=Q+ Kd6 29. Qe7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "24"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "12"]
+[Termination "checkmate"]
+
+1. d4 e6 2. a4 Ne7 3. h3 Nd5 4. e4 Nb4 5. c3 N8c6 6. Nf3 d5 7. e5 Kd7 8. Be3 Qe7 9. cxb4 Qxb4+ 10. Qd2 Be7 11. Qxb4 Nxd4 12. Kd2 Bxb4+ 13. Kd3 Nxf3 14. gxf3 c5 15. b3 Kc6 16. f4 d4 17. Bxd4 cxd4 18. Kxd4 Bc5+ 19. Ke4 g6 20. b4 Bxb4 21. Kd3 Bc5 22. f3 Kd5 23. Kc3 b5 24. Kd3 b4 25. f5 gxf5 26. f4 Bd4 27. Kc2 Kc4 28. Kd2 b3 29. Ke2 b2=Q+ 30. Kf3 Qf2# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "25"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "13"]
+[Termination "checkmate"]
+
+1. e4 d6 2. c4 e5 3. Ne2 h5 4. Qb3 Nd7 5. d4 exd4 6. Nxd4 c5 7. Nf3 Ngf6 8. Bg5 Be7 9. Nc3 Ng4 10. Ke2 f5 11. Nd5 Kf7 12. exf5 Qb6 13. Bxe7 g5 14. Nxg5+ Kg7 15. Nf4 d5 16. Qxb6 d4 17. Nfe6# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "26"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "13"]
+[Termination "king-fell"]
+
+1. e4 d6 2. c4 e5 3. Ne2 h5 4. d3 Qd7 5. Nbc3 Nc6 6. h3 f5 7. Nd5 Kf7 8. h4 Be7 9. Nec3 Nf6 10. exf5 Nxd5 11. Qf3 Bg5 12. a3 e4 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "27"]
+[White "Branch"]
+[Black "Main"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "14"]
+[Termination "checkmate"]
+
+1. d4 c5 2. h4 g6 3. c4 Qb6 4. Nf3 cxd4 5. Qxd4 Nf6 6. Qxb6 axb6 7. Nc3 d6 8. Bg5 Bg7 9. h5 Ng4 10. Kd2 Be6 11. Rc1 Kd7 12. Rc2 Nc6 13. Nd5 Bf5 14. Nxb6+ Ke6 15. Nd5 Bxc2 16. Kxc2 Nxf2 17. b4 Nd4+ 18. Nxd4+ Bxd4 19. Bxe7 f6 20. Kd2 b5 21. Nf4+ Kxe7 22. cxb5 Kd7 23. e3 Be5 24. Nxg6 Kc7 25. Ke2 Ne4 26. Kd3 d5 27. Ne7 Nc3 28. Ng6 Nxb5 29. e4 Kd6 30. exd5 Kxd5 31. Nxe5 fxe5 32. g4 e4+ 33. Ke3 Ke5 34. g5 Nc3 35. g6 Nd5+ 36. Kf2 Kf6 37. g7=Q+ Kxg7 38. Kg3 Kf6 39. Kg2 Ke5 40. Kf2 e3+ 41. Kf3 Kd4 42. b5 Kd3 43. Kg4 e2=Q+ 44. Kf5 Qe4+ 45. Kg5 Qe5+ 46. Kg6 Qf6# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "28"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "14"]
+[Termination "checkmate"]
+
+1. d4 c5 2. h4 g6 3. c4 Qb6 4. Nc3 cxd4 5. Nd5 Qc5 6. b4 Qd6 7. Qxd4 Nc6 8. Qxh8 e6 9. Bf4 Qxf4 10. Nxf4 Bxb4+ 11. Kd1 Ke7 12. Kc2 Nf6 13. Nd3 Ne4 14. Nxb4 Nxb4+ 15. Kb3 Nc6 16. f3 Ng3 17. e4 Kd6 18. Kc3 Kc5 19. Kd3 Ne5+ 20. Ke3 Nxc4+ 21. Kf4 Ne2+ 22. Kg5 b5 23. Kf6 b4 24. Kxf7 Ne5+ 25. Kg7 Kd4 26. Kf6 b3 27. g4 Nf4 28. Kg5 Ke3 29. Kf6 Nfd3 30. g5 Kxf3 31. Kg7 b2=Q 32. Kf6 Qb4 33. Kg7 Qe7# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "29"]
+[White "Branch"]
+[Black "Main"]
+[Result "1/2-1/2"]
+[Variant "Trapdoor"]
+[OpeningPair "15"]
+[Termination "both-kings-fell"]
+
+1. c4 e5 2. h3 Qg5 3. Qc2 g6 4. d4 Qe7 5. Nc3 Nc6 6. Nf3 exd4 7. Nd5 Nb4 8. Nxb4 Qxb4+ 9. Bd2 d3 10. Qxd3 Qd6 11. Qxd6 Bxd6 12. Bg5 a6 1/2-1/2
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "30"]
+[White "Main"]
+[Black "Branch"]
+[Result "1/2-1/2"]
+[Variant "Trapdoor"]
+[OpeningPair "15"]
+[Termination "both-kings-fell"]
+
+1. c4 e5 2. h3 Qg5 3. Qc2 g6 4. Nc3 Qf6 5. d4 exd4 6. Nd5 Qg7 7. Nxc7+ Kd8 8. Nxa8 Bb4+ 9. Bd2 Nc6 10. Nf3 Nf6 11. Bxb4 Nxb4 12. Qe4 d3 1/2-1/2
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "31"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "16"]
+[Termination "king-fell"]
+
+1. d4 b6 2. Nc3 a6 3. g4 f6 4. Bg2 c6 5. Bf4 d6 6. Qd3 b5 7. Kd2 Bxg4 8. h3 Be6 9. d5 Bf7 10. Nf3 Qb6 11. Qf5 Bg6 12. Qe6 b4 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "32"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "16"]
+[Termination "king-fell"]
+
+1. d4 b6 2. Nc3 a6 3. g4 f6 4. e4 d5 5. Nxd5 Nc6 6. Nf3 e6 7. Ne3 Qd7 8. a3 Bd6 9. Rg1 Bb7 10. Bd3 Kf7 11. Bd2 Nxd4 12. b3 a5 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "33"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "17"]
+[Termination "checkmate"]
+
+1. e4 Nc6 2. Be2 a5 3. d3 e6 4. Qd2 Nf6 5. Nf3 e5 6. Qg5 h6 7. Qd2 d5 8. Nc3 d4 9. b3 dxc3 10. Qxc3 Bg4 11. Kd2 Qd6 12. Qxc6+ Ke7 13. Qxd6+ Kxd6 14. Ke3 c5 15. Ng5 Bxe2 16. Kxe2 Ke7 17. Ke3 b5 18. f4 Nd7 19. Nf3 exf4+ 20. Kxf4 Kf6 21. c3 g6 22. d4 Ke6 23. g4 Kd6 24. b4 cxb4 25. cxb4 f6 26. g5 Ke7 27. gxf6+ Nxf6 28. d5 Kd7 29. Nd4 g5+ 30. Kf5 Nxd5 31. exd5 g4 32. Ne2 Kd6 33. Ke4 g3 34. Nxg3 Kd7 35. Ke5 Ke7 36. Ne4 Kd7 37. Nc5+ Kc7 38. d6+ Kb6 39. Ke6 Kc6 40. d7=Q+ Kb6 41. Qd6# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "34"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "17"]
+[Termination "checkmate"]
+
+1. e4 Nc6 2. Be2 a5 3. d3 e6 4. Nf3 Qe7 5. Nc3 d5 6. exd5 exd5 7. Nxd5 Qd7 8. c4 Nf6 9. Nc3 Bb4 10. d4 Bxc3+ 11. bxc3 Ke7 12. Kd2 Ne4+ 13. Ke3 Nxc3 14. Kd3 Nxe2 15. Kxe2 Nxd4+ 16. Nxd4 Qxd4 17. c5 Qxc5 18. g3 b5 19. f3 b4 20. f4 b3 21. f5 b2=Q+ 22. Kf3 Qxf5+ 23. Ke3 Qbf2# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "35"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "18"]
+[Termination "king-fell"]
+
+1. g3 Nf6 2. Nh3 g6 3. c4 Ng4 4. Qc2 Nc6 5. f3 Nf6 6. Nc3 Bg7 7. Nf4 e6 8. Kf2 h5 9. Bg2 h4 10. Nxg6 Nd4 11. Qd3 Nc6 12. gxh4 e5 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "36"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "18"]
+[Termination "checkmate"]
+
+1. g3 Nf6 2. Nh3 g6 3. c4 Ng4 4. d4 d6 5. Nc3 Qd7 6. f3 Bg7 7. fxg4 Nc6 8. Be3 e5 9. Nd5 exd4 10. Bf4 Qxg4 11. Nf2 Kd7 12. Kd2 Qf5 13. b3 g5 14. g4 Qg6 15. Bg3 Qe6 16. Nd3 Ne7 17. Bf2 Nxd5 18. cxd5 Qxd5 19. e3 dxe3+ 20. Bxe3 Qxb3 21. Ke2 Qc2+ 22. Bd2 Bc3 23. Kf3 Qxd3+ 24. Be3 Bd4 25. Kg2 Qe4+ 26. Kf2 Qxe3+ 27. Kg2 Qf2# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "37"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "19"]
+[Termination "king-fell"]
+
+1. c4 b6 2. g4 a6 3. f4 g5 4. Nf3 h5 5. Qb3 hxg4 6. Nxg5 Bb7 7. d4 Bxh1 8. Be3 f6 9. Qd3 Rh6 10. Kd2 Bb7 11. Bg2 e6 12. Qh7 g3 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "38"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "19"]
+[Termination "checkmate"]
+
+1. c4 b6 2. g4 a6 3. f4 g5 4. fxg5 Bb7 5. Nf3 e5 6. h4 Bc5 7. e3 Qe7 8. Nc3 Nf6 9. gxf6 Qxf6 10. g5 Qf5 11. g6 fxg6 12. Ke2 Kf7 13. Nxe5+ Qxe5 14. b3 Qf5 15. Nd5 Qc2 16. Nf4 Qxb3 17. Kf2 Qc2 18. Kg3 Qxd2 19. Nd5 Qe2 20. Kf4 Qf2+ 21. Kg4 Qg2+ 22. Kf4 Bd6# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "39"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "20"]
+[Termination "checkmate"]
+
+1. c4 Nc6 2. g3 Na5 3. f3 b5 4. Qc2 bxc4 5. Nc3 e6 6. Kf2 Nc6 7. d4 cxd3 8. exd3 Nf6 9. Be3 d5 10. Nb5 Bb7 11. Ne2 Kd7 12. Bc5 Bxc5+ 13. Qxc5 g5 14. g4 d4 15. Nxc7 Nb4 16. Qxb4 Nd5 17. Qxb7 Nxc7 18. Nxd4 Kd6 19. Qb6+ Kd7 20. Qc6+ Ke7 21. Qxc7+ Kf6 22. b4 Kg7 23. b5 Kf6 24. b6 Kg7 25. b7=Q Kf6 26. Qe7+ Ke5 27. Qe4# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "40"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "20"]
+[Termination "checkmate"]
+
+1. c4 Nc6 2. g3 Na5 3. f3 b5 4. cxb5 e5 5. e4 Bc5 6. b4 Bxb4 7. Qa4 Qe7 8. a3 Bc5 9. Qxa5 Qd6 10. Bb2 Nf6 11. Qc3 Ke7 12. Ke2 Bb7 13. Qxe5+ Qxe5 14. Bxe5 Bb6 15. g4 Ke6 16. Bg3 d5 17. d3 g5 18. Kd2 Ke7 19. Ke2 Ke6 20. Kd2 dxe4 21. dxe4 Bxe4 22. fxe4 Nxe4+ 23. Ke2 Nxg3+ 24. Kf3 Nf5 25. Ke2 Nd4+ 26. Ke3 Nxb5+ 27. Ke2 Ke5 28. Kd2 Kf4 29. Ke2 Nd6 30. Kd2 Kxg4 31. Kc2 f5 32. Kb2 Kf4 33. Kb3 Bd4 34. Kc2 Ke4 35. Kb3 f4 36. Kb4 f3 37. Kb3 f2=Q 38. Kb4 Qb2# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "41"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "21"]
+[Termination "checkmate"]
+
+1. g3 d6 2. Na3 Qd7 3. e3 h6 4. Bh3 Qc6 5. Bxc8 Qxh1 6. Qf3 Qxf3 7. Nxf3 a6 8. Ke2 e6 9. Nc4 Ra7 10. b4 Nc6 11. Bb2 Ke7 12. Bxe6 Nf6 13. Bxf6+ gxf6 14. Bf5 Nxb4 15. c3 d5 16. cxb4 dxc4 17. Be4 c6 18. Nd4 Kd6 19. Kf3 f5 20. Nxf5+ Kd7 21. Kf4 b6 22. Ke5 Kc7 23. Kf6 Kd7 24. g4 Kc7 25. Kxf7 Kd7 26. g5 Kc7 27. g6 c3 28. dxc3 b5 29. g7=Q c5 30. Kf6+ Kb6 31. Qb7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "42"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "21"]
+[Termination "checkmate"]
+
+1. g3 d6 2. Na3 Qd7 3. e3 h6 4. d4 Nf6 5. Bg2 Nc6 6. d5 Nb4 7. c3 Nbxd5 8. Bxd5 e6 9. Bf3 d5 10. Qb3 Bc5 11. Ne2 Ke7 12. Kd2 e5 13. Bg2 Ne4+ 14. Kc2 Nxf2 15. Qxd5 Qxd5 16. Bxd5 c6 17. Bf3 Bxe3 18. g4 Kf6 19. Ng3 Kg5 20. Nf5 Kf4 21. Be2 g5 22. b4 Bb6 23. Nd6 Nxg4 24. Nxf7 Ne3+ 25. Kb3 g4 26. Bxg4 Nxg4 27. b5 e4 28. bxc6 bxc6 29. Kc2 e3 30. Kd3 Nf2+ 31. Ke2 Ne4 32. Kd3 Ng3 33. Kc2 e2=Q+ 34. Kb3 Ne4 35. Nd6 Nxd6 36. c4 Qd3+ 37. Kb2 Nxc4# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "43"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "22"]
+[Termination "checkmate"]
+
+1. Nc3 e6 2. Na4 b5 3. f4 e5 4. Nc3 b4 5. fxe5 bxc3 6. dxc3 d5 7. Qd3 Nc6 8. Bf4 f6 9. Kd2 fxe5 10. Nf3 e4 11. Qb5 Qd7 12. Qxd5 Ke7 13. Bg5# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "44"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "22"]
+[Termination "king-fell"]
+
+1. Nc3 e6 2. Na4 b5 3. f4 e5 4. Nc3 b4 5. Na4 Qe7 6. fxe5 d6 7. exd6 cxd6 8. b3 Bg4 9. d4 Kd7 10. Qd3 Nc6 11. d5 Qxe2+ 12. Nxe2 a6 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "45"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "23"]
+[Termination "checkmate"]
+
+1. Nf3 Nf6 2. Rg1 c5 3. e4 c4 4. e5 Ne4 5. Nc3 d5 6. Qe2 Nxc3 7. dxc3 Bg4 8. Be3 e6 9. O-O-O Nc6 10. Rd4 f5 11. Kd2 Bxf3 12. Rxd5 Kf7 13. Rd7+ Kg6 14. Qxf3 Nxe5 15. Qg3+ Ng4 16. Bd4 e5 17. Bxe5 f4 18. Qxg4# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "46"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "23"]
+[Termination "king-fell"]
+
+1. Nf3 Nf6 2. Rg1 c5 3. e4 c4 4. e5 d5 5. exf6 Nc6 6. fxg7 Bxg7 7. g4 Be6 8. d4 Qb6 9. Qe2 Kd7 10. c3 Nxd4 11. Qe3 Qxb2 12. a3 a6 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "47"]
+[White "Branch"]
+[Black "Main"]
+[Result "1/2-1/2"]
+[Variant "Trapdoor"]
+[OpeningPair "24"]
+[Termination "both-kings-fell"]
+
+1. Nc3 b6 2. Nh3 c5 3. Na4 e5 4. e4 Nc6 5. Nc3 Nf6 6. Bc4 d5 7. Nxd5 Nxe4 8. Qf3 Nd6 9. b3 Nd4 10. Bb2 Bg4 11. Qxg4 Nxc4 12. a3 e4 1/2-1/2
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "48"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "24"]
+[Termination "king-fell"]
+
+1. Nc3 b6 2. Nh3 c5 3. Na4 e5 4. e4 Qf6 5. Nc3 Nc6 6. Nb5 Bb7 7. Nc7+ Kd8 8. Nxa8 Ke7 9. c3 Qg6 10. Bd3 Qxg2 11. Nc7 Qf1+ 12. Rxf1 c4 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "49"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "25"]
+[Termination "checkmate"]
+
+1. Nc3 d6 2. a3 Bf5 3. d4 Nf6 4. e4 Nxe4 5. Nxe4 Bxe4 6. Qe2 d5 7. f3 Bg6 8. Bf4 e6 9. Kf2 c6 10. Qe5 Bd6 11. Bd3 Bxe5 12. Bxe5 Ke7 13. Bxg6 fxg6 14. Bxg7 Kd7 15. Be5 b6 16. b4 c5 17. dxc5 Kc6 18. cxb6 Kxb6 19. Kg3 Kc6 20. Kg4 d4 21. Bxd4 e5 22. Bxe5 Kd5 23. f4 Kc6 24. Kg5 Kb5 25. c3 Kc4 26. Kxg6 Kd3 27. g4 Ke3 28. Kf6 Kd2 29. g5 Kd3 30. Ke6 Ke2 31. f5 Kd2 32. Kd5 Ke3 33. g6 Kd3 34. b5 Ke3 35. f6 Kd2 36. Ke4 Kc2 37. g7=Q Kb2 38. Qg2+ Kb3 39. f7=Q# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "50"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "25"]
+[Termination "checkmate"]
+
+1. Nc3 d6 2. a3 Bf5 3. d4 Nf6 4. e4 Bg6 5. h4 Qd7 6. Qe2 Nc6 7. h5 Bxe4 8. Nxe4 Nxd4 9. Qc4 e5 10. Rh4 Ke7 11. Nc3 Qc6 12. Kd2 Qxc4 13. Ke3 Nxc2+ 14. Kd2 Nb4 15. Nd5+ Nfxd5 16. b3 Qc2# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "51"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "26"]
+[Termination "checkmate"]
+
+1. Nf3 g6 2. h3 f5 3. d3 b5 4. e4 Nc6 5. Qe2 e6 6. Bg5 Be7 7. Be3 b4 8. a3 bxa3 9. Kd2 fxe4 10. Rxa3 d5 11. Rc3 Qd6 12. Rxc6 Kf7 13. Rxd6 cxd6 14. b4 g5 15. b5 exd3 16. Qxd3 g4 17. Nd4 g3 18. b6 gxf2=Q+ 19. Bxf2 Bg5+ 20. Kc3 Bf4 21. b7=Q+ Kf6 22. g4 Be5 23. g5+ Kxg5 24. Qe7+ Bf6 25. Qg3# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "52"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "26"]
+[Termination "checkmate"]
+
+1. Nf3 g6 2. h3 f5 3. d3 b5 4. e4 c6 5. a4 Qc7 6. exf5 Bb7 7. fxg6 hxg6 8. c3 Nf6 9. Be2 Kf7 10. Ng5+ Kg7 11. Qb3 e6 12. Kd2 Bc5 13. Nxe6+ dxe6 14. Qxe6 Bxf2 15. d4 Bg3 16. Bf3 Nd5 17. Kc2 Bf4 18. Be4 Qf7 19. Qxf7+ Kxf7 20. Kd3 Nf6 21. Bf3 g5 22. g4 Ke6 23. c4 bxc4+ 24. Kxc4 Nd5 25. b3 Kd6 26. Kd3 Bg3 27. Ke2 Ke6 28. Kd3 Bf2 29. Be4 Kd6 30. b4 Nxb4+ 31. Kc3 Nd5+ 32. Kc4 Nf4 33. Bf5 Ne2 34. Be4 Nxd4 35. Kc3 Ke5 36. Bg2 Kf4 37. Be4 Kxe4 38. Kc4 Kf3 39. Kd3 Kxg4 40. Kc4 Nf5 41. Kb4 Bd4 42. Kb3 Kf3 43. Kb4 g4 44. Kb3 g3 45. Kc4 g2=Q 46. Kb3 Qb2+ 47. Kc4 Qc3# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "53"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "27"]
+[Termination "checkmate"]
+
+1. c4 Nc6 2. Na3 d6 3. g3 Ne5 4. d4 Nd7 5. Qb3 c5 6. Nf3 cxd4 7. Bg5 h6 8. Bg2 hxg5 9. O-O-O Nc5 10. Qb5+ Qd7 11. Kc2 e5 12. Nxe5 Ke7 13. Nxd7 Nxd7 14. Qxb7 d5 15. c5 Kf6 16. Qxd7 d3+ 17. Kxd3 g4 18. c6 d4 19. c7=Q g6 20. Qf4+ Kg7 21. Qfxf7# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "54"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "27"]
+[Termination "checkmate"]
+
+1. c4 Nc6 2. Na3 d6 3. g3 Ne5 4. d4 Ng4 5. Bg2 N8f6 6. h3 c6 7. hxg4 Bxg4 8. Qb3 Qc7 9. f3 Kd7 10. Nb5 cxb5 11. Kf2 bxc4 12. Qb5+ Qc6 13. Qxc6+ bxc6 14. fxg4 e5 15. e3 Nxg4+ 16. Ke2 f5 17. Bf3 e4 18. Bxg4 fxg4 19. Kd2 d5 20. Kc3 c5 21. Kd2 cxd4 22. exd4 Kc6 23. Ke2 Kb5 24. Kd2 Kb4 25. Ke3 Kb3 26. Kf4 Kxb2 27. Kxg4 c3 28. Kf4 c2=Q 29. g4 Qd2+ 30. Ke5 e3 31. Kd6 Qb4+ 32. Ke6 e2=Q+ 33. Kxd5 Qbc4+ 34. Kd6 Qee6# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "55"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "28"]
+[Termination "checkmate"]
+
+1. Nf3 c5 2. c3 Nc6 3. Na3 Nd4 4. cxd4 cxd4 5. Qc2 a6 6. e4 dxe3 7. d4 exf2+ 8. Kxf2 d5 9. Bf4 e5 10. Nb5 Nf6 11. Nc7+ Ke7 12. dxe5 Ne4+ 13. Ke3 g5 14. Nxd5+ Ke6 15. Nd4+ Kxd5 16. Qb3+ Kc5 17. Qb5# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "56"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "28"]
+[Termination "checkmate"]
+
+1. Nf3 c5 2. c3 Nc6 3. Na3 Nd4 4. cxd4 d5 5. dxc5 Qc7 6. e3 e5 7. d4 a6 8. Nxe5 Nf6 9. b4 Bxc5 10. bxc5 Be6 11. Bd3 Ke7 12. Kd2 b6 13. c6 Ne4+ 14. Bxe4 dxe4 15. g3 Bd5 16. g4 Kd6 17. g5 f6 18. f4 exf3 19. Nxf3 Bxf3 20. gxf6 gxf6 21. e4 Bxe4 22. Ke2 Qxc6 23. Ke3 Qc2 24. d5 Qd3+ 25. Kf4 Qf3# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "57"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "29"]
+[Termination "checkmate"]
+
+1. e4 Nf6 2. Nf3 h5 3. Ke2 e5 4. d4 d5 5. dxe5 Nxe4 6. Nc3 Qd7 7. Qd3 Nxc3+ 8. bxc3 Na6 9. Be3 c6 10. Rd1 Nc5 11. Qd4 Ne4 12. Rd3 Ke7 13. Qb4+ Ke6 14. Ng5+ Kxe5 15. Nxe4 d4 16. Rxd4 Qg4+ 17. Kd3 Kf5 18. Qe7 Kg6 19. Rd6+ f6 20. Rxf6+ gxf6 21. Qxf6# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "58"]
+[White "Main"]
+[Black "Branch"]
+[Result "0-1"]
+[Variant "Trapdoor"]
+[OpeningPair "29"]
+[Termination "checkmate"]
+
+1. e4 Nf6 2. Nf3 h5 3. Ke2 e5 4. d3 d5 5. Nc3 Nc6 6. Bg5 Bg4 7. Nxd5 Bxf3+ 8. gxf3 Nd4+ 9. Kd2 Qd6 10. c3 Kd7 11. cxd4 Nxe4+ 12. fxe4 Be7 13. Bxe7 Qg6 14. Bc5 b6 15. Bxb6 Qg5+ 16. Ke2 cxb6 17. dxe5 Qxe5 18. Nxb6+ Ke6 19. Nc4 Qc5 20. f3 f5 21. Kd2 fxe4 22. fxe4 Qf2+ 23. Kc3 g5 24. b4 g4 25. b5 Qf6+ 26. e5 Qf3 27. Nd2 Qd5 28. Nc4 g3 29. b6 g2=Q 30. b7=Q Qxb7 31. Nd2 Qf2 32. Nc4 Qd5 33. Nd2 Qfd4+ 34. Kc2 Qxd3+ 35. Kb2 Qxd2# 0-1
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "59"]
+[White "Branch"]
+[Black "Main"]
+[Result "1-0"]
+[Variant "Trapdoor"]
+[OpeningPair "30"]
+[Termination "checkmate"]
+
+1. g3 g6 2. a4 e6 3. Ra2 Bc5 4. d4 Bf8 5. Nf3 d5 6. Qd3 Nc6 7. Bg2 Nb4 8. Qb3 Nxa2 9. Bg5 Qd6 10. Kd2 Bg7 11. Bf4 e5 12. Nc3 Kd7 13. dxe5 Bxe5 14. Nxe5+ Qxe5 15. Bxe5 f6 16. Qxd5+ Ke7 17. Ne4 fxe5 18. Qxe5+ Kf7 19. Ng5# 1-0
+
+[Event "Trapdoorbot engine comparison Take 3"]
+[Site "Local benchmark"]
+[Date "2026.12.20"]
+[Round "60"]
+[White "Main"]
+[Black "Branch"]
+[Result "1/2-1/2"]
+[Variant "Trapdoor"]
+[OpeningPair "30"]
+[Termination "both-kings-fell"]
+
+1. g3 g6 2. a4 e6 3. Ra2 Bc5 4. d4 Bd6 5. Nf3 Qe7 6. e4 Nc6 7. e5 Nb4 8. Ra1 b6 9. Bg2 Bb7 10. h4 f6 11. Ng5 fxg5 12. Qf3 g4 1/2-1/2

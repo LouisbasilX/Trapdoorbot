@@ -1,0 +1,26 @@
+{
+  "total": {
+    "W": 52,
+    "D": 4,
+    "L": 4,
+    "INVALID": 0
+  },
+  "asWhite": {
+    "W": 26,
+    "D": 2,
+    "L": 2,
+    "INVALID": 0
+  },
+  "asBlack": {
+    "W": 26,
+    "D": 2,
+    "L": 2,
+    "INVALID": 0
+  },
+  "reasons": {
+    "king-fell": 18,
+    "checkmate": 38,
+    "both-kings-fell": 4
+  },
+  "elapsedMs": 30108
+}

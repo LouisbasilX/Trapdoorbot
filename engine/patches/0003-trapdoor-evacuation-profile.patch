@@ -1,0 +1,45 @@
+--- a/src/evaluate.cpp
++++ b/src/evaluate.cpp
+@@ -1765,6 +1765,31 @@
+                       : adjusted_NNUE();                   // NNUE
+     }
+ 
++    // Price threatened rim material and king evacuation before the fixed trapdoor.
++    // These terms are symmetric, vanish after the drop and leave orthodox chess unchanged.
++    const Variant* variant = pos.variant();
++    const int pliesLeft = variant->trapdoorPly - pos.game_ply();
++    if (variant->trapdoor && pliesLeft > 0 && pliesLeft < 20)
++    {
++        const Bitboard rim = FileABB | file_bb(pos.max_file()) | Rank1BB | rank_bb(pos.max_rank());
++        const int urgency = std::min(16, 20 - pliesLeft);
++        const int kingPenalty = int(Options["Trapdoor King Urgency"]);
++        const int rimPercent = int(Options["Trapdoor Rim Material"]);
++        int correction = 0;
++        for (Color color : {WHITE, BLACK})
++        {
++            int risk = (rim & pos.pieces(color, KING)) ? kingPenalty : 0;
++            if (rimPercent)
++            {
++                Bitboard material = pos.pieces(color) & rim & ~pos.pieces(color, KING);
++                while (material)
++                    risk += rimPercent * int(PieceValue[MG][type_of(pos.piece_on(pop_lsb(material)))]) / 100;
++            }
++            correction += color == pos.side_to_move() ? -risk : risk;
++        }
++        v += Value(correction * urgency / 16);
++    }
++
+     // Damp down the evaluation linearly when shuffling
+     if (pos.n_move_rule())
+     {
+--- a/src/ucioption.cpp
++++ b/src/ucioption.cpp
+@@ -219,6 +219,8 @@
+     o["Syzygy50MoveRule"] << Option(true);
+     o["SyzygyProbeLimit"] << Option(7, 0, 7);
+     o["Use NNUE"] << Option(true, on_use_NNUE);
++    o["Trapdoor King Urgency"] << Option(750, 0, 1100);
++    o["Trapdoor Rim Material"] << Option(42, 0, 100);
+ #ifndef NNUE_EMBEDDING_OFF
+     o["EvalFile"] << Option(EvalFileDefaultName, on_eval_file);
+ #else

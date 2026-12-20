@@ -1,0 +1,114 @@
+{
+  "openingSeed": 20261221,
+  "nodes": 4096,
+  "concurrency": 2,
+  "pairCount": 12,
+  "maxPly": 240,
+  "threads": 1,
+  "hash": 16,
+  "classical": true,
+  "candidateKingUrgency": 750,
+  "candidateRimMaterial": 42,
+  "baselineSha256": "615e4802cca36486ce40fdc94ab9b42351e7d7057677048792498deac7441e2b",
+  "candidateSha256": "bd451bf2ab2214ffeedab7dd720736c8513d24cb1f5dabf29b928403c598286b",
+  "refereeSha256": "e6ee2f7f309330da6f77476a4d6adfa100bb4f1cdbdf569222f6546121927ba0",
+  "openingMoves": [
+    [
+      "b2b3",
+      "c7c5",
+      "h2h4",
+      "b7b5",
+      "c1b2",
+      "g7g5"
+    ],
+    [
+      "g1f3",
+      "c7c6",
+      "h1g1",
+      "c6c5",
+      "g2g4",
+      "e7e6"
+    ],
+    [
+      "g2g3",
+      "e7e6",
+      "c2c4",
+      "f8c5",
+      "d2d3",
+      "c5a3"
+    ],
+    [
+      "g1f3",
+      "d7d6",
+      "f3e5",
+      "g7g6",
+      "g2g3",
+      "a7a6"
+    ],
+    [
+      "d2d4",
+      "d7d5",
+      "c1h6",
+      "b7b6",
+      "h2h4",
+      "b8a6"
+    ],
+    [
+      "g1f3",
+      "b7b6",
+      "c2c4",
+      "h7h6",
+      "h2h4",
+      "c7c6"
+    ],
+    [
+      "g2g3",
+      "d7d5",
+      "c2c4",
+      "d5d4",
+      "f1g2",
+      "d8d6"
+    ],
+    [
+      "e2e4",
+      "b8c6",
+      "f1d3",
+      "d7d6",
+      "c2c3",
+      "f7f5"
+    ],
+    [
+      "g1f3",
+      "d7d5",
+      "g2g3",
+      "g7g5",
+      "h2h4",
+      "e7e5"
+    ],
+    [
+      "d2d4",
+      "c7c6",
+      "a2a4",
+      "a7a5",
+      "g1h3",
+      "b8a6"
+    ],
+    [
+      "b1c3",
+      "b7b6",
+      "e2e4",
+      "c7c6",
+      "a2a3",
+      "a7a5"
+    ],
+    [
+      "g2g3",
+      "d7d5",
+      "f2f3",
+      "c7c6",
+      "e2e3",
+      "d8b6"
+    ]
+  ],
+  "policy": "Shared branch rules referee, paired 6-ply prefixes, uppercase no binary forfeits as wins, unfinished at 240 ply recorded separately as capped draws."
+}

@@ -68,3 +68,25 @@ test('native search keys distinguish remaining pre-drop plies on an identical bo
   assert.equal(key('chess',11),key('chess',12));
   assert.notEqual(key('trapdoor',11),key('trapdoor',12));
 });
+
+test('frozen native profile changes only pre-drop Trapdoor evaluation and not legal moves',{skip:!existsSync(fairy)},()=> {
+  const before='4k3/2p5/8/8/8/8/2P1K3/8 w - - 0 11';
+  const after='8/4k3/8/8/8/8/2P1K3/8 w - - 0 13';
+  function evaluate(variant,fen,tuned) {
+    const p=spawnSync(fairy,{encoding:'utf8',timeout:15000,input:[
+      'setoption name UCI_Variant value '+variant,'setoption name Use NNUE value false',
+      'setoption name Trapdoor King Urgency value '+(tuned?750:0),
+      'setoption name Trapdoor Rim Material value '+(tuned?42:0),
+      'position fen '+fen,'eval','go perft 1','quit',''
+    ].join('\n')});
+    assert.equal(p.status,0,p.stderr);
+    const e=/Final evaluation\s+([+-]?\d+(?:\.\d+)?)/.exec(p.stdout);
+    assert(e,p.stdout);
+    return {eval:Number(e[1]),legal:[...p.stdout.matchAll(/^([a-h][1-8][a-h][1-8][qrbn]?):\s+\d+\s*$/gm)].map(m=>m[1]).sort()};
+  }
+  const first=evaluate('trapdoor',before,false), profile=evaluate('trapdoor',before,true);
+  assert(profile.eval>first.eval);
+  assert.deepEqual(profile.legal,first.legal);
+  assert.deepEqual(evaluate('chess',before,true),evaluate('chess',before,false));
+  assert.deepEqual(evaluate('trapdoor',after,true),evaluate('trapdoor',after,false));
+});

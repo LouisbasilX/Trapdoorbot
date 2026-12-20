@@ -1,0 +1,7 @@
+setoption name UCI_Variant value trapdoor
+setoption name Threads value 1
+setoption name Hash value 16
+setoption name Use NNUE value false
+setoption name Trapdoor King Urgency value 750
+setoption name Trapdoor Rim Material value 42
+isready

@@ -1,0 +1,17 @@
+{
+  "position_seed": 20261222,
+  "games": 60,
+  "same_budget_nodes": 4096,
+  "identical_moves": 60,
+  "identical_search_depth_and_nodes": 60,
+  "differences_by_field": {
+    "moves": 0,
+    "result": 0,
+    "winner": 0,
+    "finalFen": 0,
+    "reason": 0
+  },
+  "rebuilt_binary_sha256": "fe3031956fb16663c87eea67fc17baf59b5a1ad9612024da4cd43e1c37ea2b61",
+  "original_candidate_binary_sha256": "bd451bf2ab2214ffeedab7dd720736c8513d24cb1f5dabf29b928403c598286b",
+  "note": "Repeated Take 2 suite with a separate build of the same source and preset; not new openings or incremental strength evidence."
+}
