@@ -1,0 +1,4 @@
+# Video proof
+All 60 games from each winning native round are included as 1080p replay recordings. The standalone MP4 is one example. The losing Take 1 remains in the move logs and was not rendered as video.
+# Main's mistakes
+Across Takes 2 and 3 main alone lost its king at the rim 37 times. In 3 it still had a legal interior exit on its last turn; in 32 it had one earlier but not on its last turn; in 2 there was no exit after the shared opening. Main castled 6 times across the 120 games, and just one of these was a solo rim loss. In Take 2 game 43 main Black castled 7...O-O, retreated to h8 on move 10, played 11...Ba6 instead of its only legal king exit 11...Kg7, and had no king move to the interior by 12...e5. Main lost 59 queens to the drop in those two rounds compared with the tuned branch's 5; 47 of main's 59 never left d1 or d8. These are observed failure patterns, not an isolation of each separate tuning term.
