@@ -1,13 +1,14 @@
 'use strict';
 const {TrapdoorGame,isRimSquare}=requireTrap('./trapdoorRules');
 const $=id=>document.getElementById(id);
-const PIECES={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
+const {dropCountdown}=TrapdoorUi;
 const PT={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
-const ADAPTIVE={id:'adaptive',name:'Adaptive browser bot',commit:null,available:true,kind:'adaptive'};
-let manifest=[ADAPTIVE], confirmed=null, catalogFresh=false, currentCatalog=[ADAPTIVE];
+const PICKS=[['baseline','Main'],['tuned-safety','Branch 2']];
+const pickName=id=>PICKS.find(([key])=>id===key)?.[1];
+let manifest=[], confirmed=null, catalogFresh=false, currentCatalog=[];
 let mode='solo', game=new TrapdoorGame(), room=null, selected=null, hint=null, status='', flipped=false;
 let busy=false, task=null, action=0, auto=null, localWatch=null, paused=true;
-let engineLog=[];
+let engineLog=[], reviewPly=null;
 const pref={};
 let looks={board:'sage',pieces:'classic'};
 try {
@@ -25,7 +26,7 @@ const cleanCode=value=>value.trim().replace(/[- ]/g,'').toUpperCase();
 const validCode=code=>/^[2-9A-HJ-NP-Z]{16}$/.test(code);
 const nowCode=()=>cleanCode(new URLSearchParams(location.hash.slice(1)).get('room')||'');
 const colorName=c=>c==='w'?'White':'Black';
-const known=id=>manifest.find(x=>x.id===id);
+const known=id=>{const profile=manifest.find(x=>x.id===id);return profile&&{...profile,name:pickName(id)||profile.name};};
 const live=id=>currentCatalog.find(x=>x.id===id&&x.available);
 const over=()=>room?.state?.result || game.result;
 const startupLink=nowCode();
@@ -53,47 +54,98 @@ function installSnapshot(next) {
   room.state=next;report(''); schedule();
 }
 function isMyTurn(){
-  if(over()||busy||mode==='archive')return false;
+  if(over()||busy||reviewPly!==null||mode==='archive')return false;
   if(room) return room.state?.mode==='human' && room.state.phase==='active' && ['w','b'].includes(room.role) && room.role===game.turn();
-  return mode==='solo' && selectValue('side')===game.turn();
+  return mode==='solo' && !!live(selectValue('solo-engine')) && selectValue('side')===game.turn();
 }
-function drawBoard() {
-  const board=$('board'); board.replaceChildren();board.dataset.ply=String(game.ply);board.dataset.theme=looks.board;
-  const rows=game.board(), active=isMyTurn();
+function drawBoard(display) {
+  const board=$('board'); board.replaceChildren();board.dataset.ply=String(game.ply);board.dataset.viewPly=String(display.ply);board.dataset.swept=String(display.isSwept);board.dataset.theme=looks.board;board.dataset.pieces=looks.pieces;
+  const rows=display.board(), active=isMyTurn();
   const valid=new Set(selected?game.moves({square:selected}).map(m=>m.to):[]);
-  const last=game.historyVerbose().at(-1);
+  const last=display.historyVerbose().at(-1);
   const automaticFlip=room?.state?.mode==='human'?room.role==='b':mode==='solo'&&selectValue('side')==='b';
   const view=Boolean(automaticFlip)!==flipped;
   const tiles=[];
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){
     const ri=view?7-r:r, fi=view?7-f:f, sq=String.fromCharCode(97+fi)+(8-ri), p=rows[ri][fi];
-    const off=game.isSwept&&isRimSquare(sq), btn=document.createElement('button');
+    const off=display.isSwept&&isRimSquare(sq), btn=document.createElement('button');
     btn.type='button';btn.dataset.square=sq;
-    btn.className='square'+((ri+fi)%2?' dark':'')+(off?' rim':'')+(sq===selected?' selected':'')+
+    btn.className='square'+((ri+fi)%2?' dark':' light')+(off?' rim':'')+(sq===selected?' selected':'')+
         (sq===last?.to||sq===last?.from?' last':'')+(valid.has(sq)?' target':'')+
         (sq===hint?.slice(0,2)?' hint-from':sq===hint?.slice(2,4)?' hint-to':'')+
         (p?p.color==='w'?' white':' black':'');
     btn.disabled=!active||off;
     btn.setAttribute('aria-label',p?colorName(p.color)+' '+PT[p.type]+' on '+sq:sq);
-    if(p&&looks.pieces==='tiles'){const t=document.createElement('em');t.textContent=p.type.toUpperCase();btn.append(t);}else if(p)btn.append(PIECES[p.color+p.type]);
-    if(r===7||f===0){const l=document.createElement('span');l.textContent=r===7&&f===0?sq:r===7?sq[0]:sq[1];btn.append(l);}
+    if(p){
+      const img=document.createElement('img');img.className='piece';img.src='./pieces/'+p.color+p.type+'.svg';
+      img.alt='';img.draggable=false;btn.append(img);
+    }
+    const coord=(kind,value)=>{const tag=document.createElement('span');tag.className='coordinate '+kind;tag.textContent=value;btn.append(tag);};
+    if(f===0) coord('rank',sq[1]);
+    if(r===7) coord('file',sq[0]);
     btn.onclick=()=>clickSquare(sq);
     tiles.push(btn);
   }
   board.replaceChildren(...tiles);
 }
+function jumpTo(target){
+  const tail=game.ply;
+  reviewPly=Math.min(tail,Math.max(0,target));
+  if(reviewPly===tail)reviewPly=null;
+  selected=null;hint=null;
+  render();
+}
+function renderBook(){
+  const history=game.historyVerbose(), index=reviewPly??game.ply;
+  const book=$('moves'), scroll=book.scrollTop;
+  const rows=[];
+  for(let i=0;i<history.length;i+=2){
+    const row=document.createElement('div');row.className='move-row';
+    const number=document.createElement('span');number.className='move-number';number.textContent=(i/2+1)+'.';row.append(number);
+    for(let j=i;j<i+2;j++){
+      const b=document.createElement('button');b.type='button';b.disabled=!history[j];
+      if(history[j]){
+        b.textContent=history[j].san;b.onclick=()=>jumpTo(j+1);
+        if(j+1===index){b.className='current';b.setAttribute('aria-current','step');}
+        b.setAttribute('aria-label',(i/2+1)+'. '+colorName(j%2?'b':'w')+' '+history[j].san);
+      }
+      row.append(b);
+    }
+    rows.push(row);
+  }
+  if(!rows.length){const empty=document.createElement('p');empty.textContent='Your moves will appear here.';rows.push(empty);}
+  book.replaceChildren(...rows);
+  const active=book.querySelector('.current')?.parentElement;
+  book.scrollTop=active?Math.max(0,active.offsetTop-book.offsetTop-book.clientHeight+active.offsetHeight):scroll;
+  $('move-count').textContent=history.length?history.length+' '+(history.length===1?'turn played':'turns played'):'No moves yet';
+  $('back-move').disabled=index===0;
+  $('forward-move').disabled=index===game.ply;
+  $('live-position').hidden=reviewPly===null;
+}
 function render() {
-  $('phase').textContent=game.isSwept?'6×6 · rim dropped':'8×8 · '+game.pliesUntilSweep+(game.pliesUntilSweep===1?' ply':' plies')+' to drop';
-  $('status').textContent=status || over()?.reason || (
+  const display=reviewPly===null?game:buildGame(moves().slice(0,reviewPly));
+  const player=room?.state?.mode==='human'?room.role:mode==='solo'?selectValue('side'):null;
+  const end=reviewPly===null?over():display.result;
+  const phase=dropCountdown(display.ply,display.turn(),player,!!end,display.isSwept);
+  for(const id of ['phase','mobile-phase'])$(id).textContent=phase.title;
+  for(const id of ['countdown','mobile-countdown'])$(id).textContent=phase.subtitle;
+  $('move-number').textContent=Math.floor(display.ply/2)+1;
+  $('turn').textContent=end?'':colorName(display.turn());
+  $('review-status').hidden=reviewPly===null;
+  $('review-status').textContent=reviewPly===null?'':'Reviewing an earlier position. Choose Live to return.';
+  $('status').textContent=reviewPly!==null?'Reviewing history':status || end?.reason || (
     room?.state?.phase==='waiting'?'Waiting for your friend…':
     busy?'Engine is thinking…':
     room?.state?.mode==='watch'&&room.role==='spectator'?colorName(game.turn())+' to move · live spectator':
     mode==='watch'&&paused?'Watch mode paused.':
     colorName(game.turn())+' to move'+(game.isCheck()?' · Check':''));
   const latestGuard=engineLog.filter(x=>x.purpose==='move').at(-1);
-  $('guard-marker').hidden=!(latestGuard?.guard?.changed&&latestGuard.ply===game.ply-1);
-  if(!$('guard-marker').hidden)$('guard-marker').textContent='King safety applied · '+latestGuard.uci.slice(0,2)+' → '+latestGuard.uci.slice(2,4);
-  $('moves').replaceChildren(...game.historyVerbose().slice(-22).map(m=>{const s=document.createElement('span');s.textContent=m.san;return s;}));
+  $('guard-marker').hidden=!(reviewPly===null&&latestGuard?.guard?.changed&&latestGuard.ply===game.ply-1);
+  if(!$('guard-marker').hidden){
+    const label=latestGuard.guard.reason==='avoid-castling'?'King safety chose not to castle':'King safety applied';
+    $('guard-marker').textContent=label+' · '+latestGuard.uci.slice(0,2)+' → '+latestGuard.uci.slice(2,4);
+  }
+  renderBook();
   for(const id of ['solo','friend','watch','archive']) {
     $(id).hidden=id!==mode || (id==='friend'&&room);
     $('tab-'+id).toggleAttribute('aria-current',id===mode);
@@ -111,23 +163,30 @@ function render() {
   }
   $('hint').disabled=mode!=='solo'||!isMyTurn();
   $('room-hint').hidden=!(room?.state?.mode==='human'&&room.state.hints);
-  $('room-hint').disabled=!isMyTurn();
+  $('room-hint').disabled=!isMyTurn()||!live(selectValue('hint-engine'));
+  $('hint').disabled||=!live(selectValue('hint-engine'));
+  $('new').disabled=!live(selectValue('solo-engine'));
+  $('watch-local').disabled=$('watch-live').disabled=!live(selectValue('white-engine'))||!live(selectValue('black-engine'));
   $('watch-pause').hidden=!(mode==='watch'&&(localWatch||room?.state.mode==='watch'&&room.role!=='spectator'));
   $('watch-pause').textContent=paused?'Resume':'Pause';
   $('solo-info').textContent=describe(known(selectValue('solo-engine')));
   $('watch-info').textContent='Each move uses the same fixed node budget for the selected engines. Shared moves are checked by the room rules.';
-  drawBoard();
+  const white=selectValue('side')==='w';
+  for(const [id,current] of [['play-white',white],['play-black',!white]]){
+    $(id).classList.toggle('active',current);$(id).setAttribute('aria-pressed',String(current));
+  }
+
+  drawBoard(display);
 }
-function describe(profile){return profile?.guard?'Opt-in experimental evacuation guard. Its results are not included in the raw 750/42 benchmark.':profile?profile.kind==='adaptive'?'Independent heuristic. Not a benchmarked Stockfish branch.':profile.name+' · pinned '+profile.commit.slice(0,7)+'. '+(profile.kind==='legacy'?'Committed browser engine.':'Exact source-derived WASM; 4,096 nodes per move.'):'';}
+function describe(profile){return profile?.guard?'Branch 2 prioritizes getting its king off the rim and avoids castling when it has another legal move.':profile?'Main uses the original engine logic; humans can castle normally against either model.':'No verified engine is currently available.';}
 function setMode(next, sync=false) {
   if(!sync&&room && next!==mode){report('Leave the room before switching modes.');return;}
-  mode=next;status='';selected=null;hint=null;
+  mode=next;status='';selected=null;hint=null;reviewPly=null;
   if(!sync){cancelSearch();paused=true;localWatch=null;engineLog=[];if(next==='solo')game=new TrapdoorGame();}
   render();
 }
 function updateCatalog() {
-  currentCatalog=manifest.map(profile=>{
-    if(profile.kind==='adaptive')return {...profile,available:true};
+  currentCatalog=PICKS.map(([id])=>known(id)).filter(Boolean).map(profile=>{
     if(!profile.available)return {...profile,available:false};
     if(!crossOriginIsolated) return {...profile,available:false,why:'this host lacks secure engine headers'};
     if(confirmed) {
@@ -143,8 +202,9 @@ function updateCatalog() {
       const o=document.createElement('option');o.value=p.id;o.disabled=!p.available;
       o.textContent=p.name+(p.why?' ('+p.why+')':'');return o;
     }));
-    const proposed=id==='white-engine'?'baseline':'tuned';
-    el.value=live(old)?old:live(proposed)?proposed:live('baseline')?'baseline':'adaptive';
+    const proposed=id==='white-engine'?'baseline':'tuned-safety';
+    el.value=live(old)?old:live(proposed)?proposed:currentCatalog.find(p=>p.available)?.id??'';
+    el.disabled=!currentCatalog.some(p=>p.available);
     el.onchange=()=>{pref[id]=el.value;render();};
   }
   $('engine-source').replaceChildren(...manifest.filter(x=>x.source).map(p=>{
@@ -155,7 +215,7 @@ function updateCatalog() {
 }
 async function refreshCatalog(first=false) {
   if(first){
-    try {const m=await (await fetch('./engine-catalog.json',{cache:'no-cache'})).json();if(Array.isArray(m))manifest=[...m.filter(k=>k.id!=='adaptive'&&/^[a-f0-9]{40}$/.test(k.commit)),ADAPTIVE];} catch{}
+    try {const m=await (await fetch('./engine-catalog.json',{cache:'no-cache'})).json();if(Array.isArray(m))manifest=m.filter(k=>/^[a-f0-9]{40}$/.test(k.commit));} catch{}
   }
   const result=await TrapdoorRefs.confirmed();
   catalogFresh=result.fresh;
@@ -179,7 +239,7 @@ function search(profile, callback, purpose='move') {
     cancelSearch();
     if(error){paused=true;report(error);return;}
     if(!game.moves().some(m=>m.uci===move)){paused=true;report('The selected engine did not return a legal move.');return;}
-    engineLog.push({purpose,ply:game.ply,uci:move,id:profile.id,sourceCommit:profile.commit,artifactSHA256:profile.sha256?.['stockfish.wasm']??null,preset:preset(profile.id),guard:guard||null,nodes:profile.kind==='adaptive'?null:4096});
+    engineLog.push({purpose,ply:game.ply,uci:move,id:profile.id,sourceCommit:profile.commit,artifactSHA256:profile.sha256?.['stockfish.wasm']??null,preset:preset(profile.id),guard:guard||null,nodes:4096});
     callback(move);
   }
   task={worker,timer:setTimeout(()=>finish(null,'The selected engine timed out. It was not substituted with a different engine.'),18000)};
@@ -193,6 +253,7 @@ function schedule(){
   if(room?.state?.mode==='human')return;
   if(mode==='solo'&&!room && game.turn()!==selectValue('side')) {
     const profile=live(selectValue('solo-engine'));
+    if(!profile)return;
     auto=setTimeout(()=>search(profile,async uci=>commit(uci)),180);
   }
   if(mode==='watch'&&!paused && (localWatch||room?.state?.mode==='watch'&&room.role==='w')){
@@ -224,7 +285,7 @@ function storeSeat(){
 }
 function accept(response){
   if(!response?.room||!response?.token||!response?.state)throw Error('Invalid room reply.');
-  const g=buildGame(response.state.moves);
+  const g=buildGame(response.state.moves);reviewPly=null;
   cancelSearch();engineLog=[];room={code:response.room,role:response.role,token:response.token,state:response.state};
   game=g;paused=true;setMode(response.state.mode==='watch'?'watch':'friend',true);
   storeSeat();updateHash(room.code);
@@ -289,15 +350,15 @@ async function watch(remote){
   try {
     const cfg=duelConfig();
     if(remote){$('watch-live').disabled=true;accept(await request('','POST',cfg));}
-    else {cancelSearch();localWatch=cfg;engineLog=[];game=new TrapdoorGame();paused=false;render();schedule();}
+    else {cancelSearch();localWatch=cfg;engineLog=[];reviewPly=null;game=new TrapdoorGame();paused=false;render();schedule();}
   }catch(e){report(e.message);}
   finally{$('watch-live').disabled=false;}
 }
 function leave(){
   if(room){try{sessionStorage.removeItem('trapdoor-seat-'+room.code);}catch{}}
-  cancelSearch();room=null;localWatch=null;engineLog=[];paused=true;game=new TrapdoorGame();updateHash('');render();
+  cancelSearch();room=null;localWatch=null;engineLog=[];paused=true;reviewPly=null;game=new TrapdoorGame();updateHash('');render();
 }
-function preset(id){return id==='tuned-safety'?{kingUrgency:750,rimMaterial:42,guard:'king-safety-v1'}:id==='tuned'?{kingUrgency:750,rimMaterial:42}:id==='baseline'?{kingUrgency:0,rimMaterial:0}:null;}
+function preset(id){return id==='tuned-safety'?{kingUrgency:750,rimMaterial:42,guard:'king-safety-v1',avoidCastlingWhenLegal:true}:id==='tuned'?{kingUrgency:750,rimMaterial:42}:id==='baseline'?{kingUrgency:0,rimMaterial:0}:null;}
 $('export').onclick=()=>{
   // Deliberately omit room code, tokens, requests, seat identities, or device details.
   const cfg=room?.state?.mode==='watch'?room.state:localWatch;
@@ -311,8 +372,12 @@ $('export').onclick=()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 for(const tab of document.querySelectorAll('[data-mode]'))tab.onclick=()=>setMode(tab.dataset.mode);
-$('new').onclick=()=>{if(room)return;cancelSearch();hint=null;selected=null;engineLog=[];game=new TrapdoorGame();report('');schedule();};
+$('new').onclick=()=>{if(room)return;cancelSearch();hint=null;selected=null;engineLog=[];reviewPly=null;game=new TrapdoorGame();report('');schedule();};
 $('side').onchange=$('new').onclick;
+$('play-white').onclick=$('play-black').onclick=e=>{$('side').value=e.currentTarget.value;$('new').onclick();};
+$('back-move').onclick=()=>jumpTo((reviewPly??game.ply)-1);
+$('forward-move').onclick=()=>jumpTo((reviewPly??game.ply)+1);
+$('live-position').onclick=()=>jumpTo(game.ply);
 $('hint').onclick=$('room-hint').onclick=getHint;
 $('create-friend').onclick=createFriend;$('join').onclick=join;
 $('join-code').onkeydown=e=>{if(e.key==='Enter')join();};

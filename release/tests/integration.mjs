@@ -62,7 +62,7 @@ function setup(fragment=''){
   terminate(){this.w?.terminate();}
  };
  win.Worker=RealWorker;
- win.eval(disk('core.js'));win.eval(disk('engine-refs.js'));win.eval(disk('client.js'));
+ win.eval(disk('core.js'));win.eval(disk('engine-refs.js'));win.eval(disk('ui-helpers.js')+'\nwindow.TrapdoorUi=TrapdoorUi;');win.eval(disk('client.js'));
  const get=id=>win.document.getElementById(id);
  const tile=s=>win.document.querySelector('[data-square='+s+']');
  const click=(id)=>get(id).click();
@@ -75,8 +75,10 @@ function setup(fragment=''){
 const hosts=[];
 try{
  const a=setup();hosts.push(a);
- await wait(()=>a.get('solo-engine').value==='tuned');
- assert.match(a.get('solo-engine').querySelector('[value=tuned-safety]').textContent,/experimental/);
+ await wait(()=>a.get('solo-engine').value==='tuned-safety');
+ for(const id of ['solo-engine','hint-engine','white-engine','black-engine']){
+  assert.deepEqual(Array.from(a.get(id).options).map(o=>o.textContent),['Main','Branch 2']);
+ }
  a.tile('e2').click();a.tile('e4').click();
  await wait(()=>a.ply()===2);
  a.click('hint');
@@ -91,7 +93,8 @@ try{
 
  a.input('board-style','oak');a.input('piece-style','tiles');
  assert.equal(a.get('board').dataset.theme,'oak');
- assert(a.win.document.querySelector('.square em'));
+ assert.equal(a.get('board').dataset.pieces,'tiles');
+ assert(a.win.document.querySelector('.square img[src$=".svg"]'));
  assert.deepEqual(JSON.parse(a.win.localStorage.getItem('trapdoor-look-v1')),{board:'oak',pieces:'tiles'});
 
  a.click('tab-friend');
@@ -118,7 +121,7 @@ try{
  assert(!JSON.stringify(human).includes(a.get('room-code').textContent));
 
  a.click('leave');b.click('leave');
- a.click('tab-watch');a.input('white-engine','tuned');a.input('black-engine','tuned');a.click('watch-live');
+ a.click('tab-watch');a.input('white-engine','tuned-safety');a.input('black-engine','tuned-safety');a.click('watch-live');
  await wait(()=>!a.get('room-pane').hidden);
  a.click('copy');await wait(()=>a.inspect().clipboard.endsWith(a.get('room-code').textContent));
  const view=setup(new URL(a.inspect().clipboard).hash);hosts.push(view);
@@ -131,10 +134,14 @@ try{
  assert.match(view.get('room-summary').textContent,/Branch 2.*Branch 2/);
 
  branchResult={status:'unavailable',refs:[]};await view.refresh();
- assert(view.win.document.querySelector('#white-engine option[value=tuned]'));
+ assert(view.win.document.querySelector('#white-engine option[value=tuned-safety]'));
  assert.match(view.get('network').textContent,/last confirmed/);
  branchResult={status:'confirmed',refs:refs.filter(x=>x.name==='main')};await view.refresh();
- assert.equal(view.win.document.querySelector('#white-engine option[value=tuned]'),null);
+ assert.equal(view.win.document.querySelector('#white-engine option[value=tuned-safety]'),null);
  assert(view.get('archive').querySelector('a[href="./replays/take-03.html"]'));
+ branchResult={status:'confirmed',refs:[]};await view.refresh();
+ assert.equal(view.get('solo-engine').options.length,0);
+ assert.equal(view.get('solo-engine').disabled,true);
+ assert.equal(view.get('new').disabled,true);
  console.log('UI + actual room Worker + native-compiled WASM: Tuned move/hint, token-free export, locally saved style, two-seat game, genuine mirror spectator sync, and branch outage/deletion behavior passed.');
 }catch(e){for(const a of hosts)console.error(a.get('status')?.textContent);throw e;}finally{for(const a of hosts)a.close();db.close();}

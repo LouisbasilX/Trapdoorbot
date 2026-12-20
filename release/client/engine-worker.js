@@ -38,21 +38,32 @@ self.onmessage=async (event)=>{
    const original=await query();
    if(profile.guard!=='king-safety-v1'){self.postMessage({move:original});return;}
    const {TrapdoorGame}=requireTrap('./trapdoorRules');
-   const {kingSafetyDecision}=requireTrap('./kingSafety');
+   const {kingSafetyDecision,kingSafetyLegalMoves}=requireTrap('./kingSafety');
    const g=new TrapdoorGame();
    for(const m of moves)if(!g.move(m))throw new Error('Could not reconstruct the game for the guard.');
-   // An exact local replay fixture exercises the recorded failure without changing normal searches.
+   const legal=g.moves();
+   const preferred=kingSafetyLegalMoves(legal).map(m=>m.uci);
+   const excludesCastle=preferred.length!==legal.length;
+   const skipCastle=excludesCastle&&!preferred.includes(original);
+   let candidate=original;
+   if(skipCastle){
+    candidate=await query(preferred);
+    if(!preferred.includes(candidate))throw new Error('King Safety returned a move outside its no-castling preference set.');
+   }
+   // Exact local replay fixture: its recorded raw move is not a castle.
    const archived=event.data.diagnostic==='archived-take3-game17'&&
       moves.join(' ')==='g2g3 e7e5 e2e4 d8g5 f1h3 f8b4 g1f3 g5h5 h3g2 d7d5 e4d5 e5e4';
-   const constrainedFrom=archived?'d1e2':original;
-   const decision=kingSafetyDecision(g,constrainedFrom);
+   const constrainedFrom=archived?'d1e2':candidate;
+   const decision=kingSafetyDecision(g,constrainedFrom,1400,true);
    if(!decision.allowed.length){
-    self.postMessage({move:original,guard:{reason:decision.reason,changed:false,inspected:decision.inspected}});
+    const guard={reason:skipCastle?'avoid-castling':decision.reason,changed:skipCastle,inspected:decision.inspected};
+    if(skipCastle)guard.unconstrainedMove=original;
+    self.postMessage({move:candidate,guard});
     return;
    }
    const guarded=await query(decision.allowed);
    if(!decision.allowed.includes(guarded))throw new Error('Tuned returned a move outside the verified evacuation set.');
-   self.postMessage({move:guarded,guard:{reason:decision.reason,changed:true,unconstrainedMove:constrainedFrom,liveUnconstrainedMove:archived?original:undefined,inspected:decision.inspected}});
+   self.postMessage({move:guarded,guard:{reason:decision.reason,changed:true,unconstrainedMove:archived?constrainedFrom:original,liveUnconstrainedMove:archived?original:undefined,avoidedCastling:skipCastle||undefined,inspected:decision.inspected}});
    return;
   }
   if(profile.kind!=='legacy'||typeof Stockfish!=='function')throw new Error('Engine launcher unavailable.');

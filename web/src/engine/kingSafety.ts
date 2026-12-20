@@ -26,6 +26,12 @@ function directExit(move: TrapdoorMove): boolean {
   return move.piece === 'k' && isPlayableSquare(move.to);
 }
 
+export function kingSafetyLegalMoves(moves:TrapdoorMove[]):TrapdoorMove[] {
+  const normal=moves.filter(m=>!m.flags.includes('k')&&!m.flags.includes('q'));
+  // Keep a sole legal move rather than manufacture an illegal loss.
+  return normal.length?normal:moves;
+}
+
 function order(moves: TrapdoorMove[], ownTurn: boolean): TrapdoorMove[] {
   return moves.sort((a,b) => {
     if (ownTurn) return Number(directExit(b)) - Number(directExit(a)) ||
@@ -35,7 +41,7 @@ function order(moves: TrapdoorMove[], ownTurn: boolean): TrapdoorMove[] {
 }
 
 /** Minimax intervals: exhausting work is [uncertain], never a proof of danger or safety. */
-function proof(game: TrapdoorGame, own: Color, budget: {left: number}): Bounds {
+function proof(game: TrapdoorGame, own: Color, budget: {left: number}, avoidCastling:boolean): Bounds {
   if(budget.left<=0)return [0,2];
   budget.left--;
   const done=terminal(game,own);
@@ -43,11 +49,12 @@ function proof(game: TrapdoorGame, own: Color, budget: {left: number}): Bounds {
   if(game.ply>=SWEEP_PLY)return [0,2];
   const ours=game.turn()===own;
   let lo:Bound=ours?0:2, hi:Bound=ours?0:2;
-  const options=order(game.moves(),ours);
+  const legal=game.moves();
+  const options=order(ours&&avoidCastling?kingSafetyLegalMoves(legal):legal,ours);
   if(!options.length)return [0,2];
   for(const move of options){
     if(!game.move(move.uci))return [0,2];
-    const [a,b]=proof(game,own,budget);
+    const [a,b]=proof(game,own,budget,avoidCastling);
     game.undo();
     if(ours){
       lo=Math.max(lo,a) as Bound;hi=Math.max(hi,b) as Bound;
@@ -85,13 +92,14 @@ function earlySurvivesOneReply(game:TrapdoorGame, own:Color, move:TrapdoorMove, 
  * an approved searchmoves set: late exact survival proof or narrow early self-block.
  * No move is applied to the original game. UNKNOWN never overrides Tuned.
  */
-export function kingSafetyDecision(game:TrapdoorGame,picked:string,cap=1400):KingSafetyDecision {
+export function kingSafetyDecision(game:TrapdoorGame,picked:string,cap=1400,avoidCastling=false):KingSafetyDecision {
   const remaining=Math.max(0,game.pliesUntilSweep);
   const budget={left:Math.max(0,Math.min(2400,Math.trunc(cap)||0))};
   const limit=budget.left;
   const out=(reason:GuardReason,allowed:string[]=[]):KingSafetyDecision=>({reason,allowed,inspected:limit-budget.left});
   if(game.isGameOver()||game.isSwept||remaining<1||remaining>12)return out('keep');
-  const legal=game.moves(), base=legal.find(x=>x.uci===picked);
+  const moves=game.moves();
+  const legal=avoidCastling?kingSafetyLegalMoves(moves):moves, base=legal.find(x=>x.uci===picked);
   if(!base)return out('keep');
   const own=game.turn(), alreadyInterior=interiorKing(game,own);
   if(directExit(base)||(alreadyInterior&&base.piece!=='k'))return out('keep');
@@ -110,7 +118,7 @@ export function kingSafetyDecision(game:TrapdoorGame,picked:string,cap=1400):Kin
     const safe=exits.filter(move=>earlySurvivesOneReply(cursor,own,move,budget)).map(m=>m.uci);
     return safe.length?out('keep-only-exit-open',safe):out(budget.left<=0?'proof-budget':'no-proven-escape');
   }
-  const baseProof=proof(simulation,own,budget);
+  const baseProof=proof(simulation,own,budget,avoidCastling);
   if(baseProof[1]>0)return out(budget.left<=0?'proof-budget':'keep');
   const cursor=game.clone();
   const allowed:string[]=[];
@@ -118,7 +126,7 @@ export function kingSafetyDecision(game:TrapdoorGame,picked:string,cap=1400):Kin
     if(move.uci===picked)continue;
     if(!budget.left)break;
     if(!cursor.move(move.uci))continue;
-    if(proof(cursor,own,budget)[0]===2)allowed.push(move.uci);
+    if(proof(cursor,own,budget,avoidCastling)[0]===2)allowed.push(move.uci);
     cursor.undo();
     if(allowed.length>=5)break;
   }
