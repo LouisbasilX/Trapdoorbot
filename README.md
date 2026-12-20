@@ -1,25 +1,9 @@
-# Trapdoorbot
+# Trapdoorbot · Branch 2
 
-Trapdoor Chess: a web app and a strong engine. After Black's 12th move the rim of the board drops away
-(pieces on it are deleted, a king on it loses) and play continues on the 6x6 centre.
+**[Play online](https://trapdoor-chess-playtest.chbuike-onui-4202.chatgpt.site)** · **[Match videos](benchmarks/video-proof)** · **[Match results and logs](benchmarks/README.md)**
 
-See **[docs/PLAN.md](docs/PLAN.md)** for the roadmap.
+Play Main or Branch 2, create a friend room, or watch a shared engine match. The outside ring drops after Black’s 12th move. Branch 2 prioritizes keeping an escape route open and avoids castling when another legal move exists. Players and Main can still castle. Forced losses are possible.
 
-## Quick start (engine environment)
-
-```bash
-scripts/bootstrap.sh        # adds Fairy-Stockfish submodule at the pinned commit
-make patches                # apply the ordered test patches in a fresh, clean submodule
-make native                 # builds engine/bin/fairy-stockfish  (set ARCH=x86-64-bmi2 etc. if you like)
-make smoke                  # perft(4) must print 197281
-```
-Needs: git, g++/clang, make. (WASM needs emscripten later.)
-
-## Web app
-See [web/README.md](web/README.md). The downloadable offline demo uses the Adaptive engine. The web app’s existing Fairy-Stockfish WASM is separate and has not been rebuilt for the new native profile.
-
-## Native test profile
-
-The experimental evaluation discounts at-risk rim material and encourages moving kings to safety as the drop approaches. It leaves orthodox chess and post-drop positions unchanged. Built from the pinned upstream with all three ordered patches, the native UCI binary exposes a selectable [750/42 profile](engine/presets/trapdoor-750-42.uci) (explicitly send its settings to the engine). With the third patch applied, native UCI defaults are 750/42. The benchmark and new browser bridge both select 750/42 explicitly; the old committed web WASM is unaffected.
-
-See [full match evidence](benchmarks/README.md): the initial take lost, and the frozen native profile won on two distinct 60-game holdouts. No change is merged or deployed by these commands.
+- [King-safety replay test](https://trapdoor-chess-playtest.chbuike-onui-4202.chatgpt.site/king-safety-fixture.html)
+- [Build the playtest](release/README.md) · [Room service](release/host/README.md) · [Engine roadmap](docs/PLAN.md)
+- [Native benchmark preset](engine/presets/trapdoor-750-42.uci) · [Playtest release](https://github.com/LouisbasilX/Trapdoorbot/releases/tag/v0.1.0-playtest)
