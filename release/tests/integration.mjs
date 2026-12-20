@@ -139,7 +139,7 @@ try{
  branchResult={status:'confirmed',refs:refs.filter(x=>x.name==='main')};await view.refresh();
  assert.equal(view.win.document.querySelector('#white-engine option[value=tuned-safety]'),null);
  assert(view.get('archive').querySelector('a[href="./replays/take-03.html"]'));
- branchResult={status:'confirmed',refs:[]};await view.refresh();
+ branchResult={status:'confirmed',refs:[{name:'other',sha:'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}]};await view.refresh();
  assert.equal(view.get('solo-engine').options.length,0);
  assert.equal(view.get('solo-engine').disabled,true);
  assert.equal(view.get('new').disabled,true);
