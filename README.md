@@ -20,6 +20,6 @@ See [web/README.md](web/README.md). The downloadable offline demo uses the Adapt
 
 ## Native test profile
 
-The experimental evaluation discounts at-risk rim material and encourages moving kings to safety as the drop approaches. It leaves orthodox chess and post-drop positions unchanged. Built from the pinned upstream with all three ordered patches, the native UCI binary exposes a selectable [750/42 profile](engine/presets/trapdoor-750-42.uci) (explicitly send its settings to the engine). Defaults stay at zero rather than silently promoting experimental options.
+The experimental evaluation discounts at-risk rim material and encourages moving kings to safety as the drop approaches. It leaves orthodox chess and post-drop positions unchanged. Built from the pinned upstream with all three ordered patches, the native UCI binary exposes a selectable [750/42 profile](engine/presets/trapdoor-750-42.uci) (explicitly send its settings to the engine). With the third patch applied, native UCI defaults are 750/42. The benchmark and new browser bridge both select 750/42 explicitly; the old committed web WASM is unaffected.
 
 See [full match evidence](benchmarks/README.md): the initial take lost, and the frozen native profile won on two distinct 60-game holdouts. No change is merged or deployed by these commands.

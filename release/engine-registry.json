@@ -1,0 +1,22 @@
+[
+  {
+    "id": "baseline",
+    "name": "Main \u00b7 original",
+    "ref": "main",
+    "commit": "4ebe50d8f67f0077cb659eb6a947faf5ab44705d",
+    "build": "baseline",
+    "description": "Source-derived main at the pinned test baseline."
+  },
+  {
+    "id": "tuned",
+    "name": "Branch 2 \u00b7 tuned 750/42",
+    "ref": "improve/trapdoor-rules-selfplay",
+    "commit": "5586f02aae08045a022e17c197349a3bdcc75f3e",
+    "build": "tuned",
+    "description": "Source-derived tested native configuration, bound for browser play.",
+    "verifiedEquivalentHeads": [
+      "dc92cbe444cc77dceb8d62c2061cb60977bfe2d3"
+    ],
+    "equivalenceNote": "This verified descendant changes only benchmarks/video-proof; compiled engine code and profile are still pinned to 5586f02."
+  }
+]

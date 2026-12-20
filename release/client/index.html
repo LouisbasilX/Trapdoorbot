@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Play Trapdoor Chess, watch a live bot duel, or share a private room code.">
+<title>Trapdoorbot · Playtest</title>
+<link rel="stylesheet" href="./app.css">
+<script src="./core.js" defer></script>
+<script src="./client.js" defer></script>
+</head>
+<body>
+<main class="shell">
+<header class="head">
+  <div class="mark" aria-hidden="true">▧</div>
+  <div><div class="eyebrow">TRAPDOORBOT LAB</div><h1>Trapdoor Chess</h1></div>
+  <span id="network" class="chip">Checking engines…</span>
+</header>
+<p class="tagline">After Black’s 12th move, the outside ring disappears. Get your king off the rim before it drops.</p>
+<nav aria-label="Game mode" class="modes">
+  <button id="tab-solo" data-mode="solo" aria-current="page">Vs bot</button>
+  <button id="tab-friend" data-mode="friend">Friend room</button>
+  <button id="tab-watch" data-mode="watch">Watch bots</button>
+  <button id="tab-archive" data-mode="archive">Replay archive</button>
+</nav>
+<div class="grid">
+  <section class="card board-card" aria-label="Board">
+    <div class="board-head">
+      <span id="phase" class="phase">8×8 · 24 plies to drop</span>
+      <button id="flip" class="outline">Flip board</button>
+    </div>
+    <div id="board" aria-label="Trapdoor Chess board" class="board"></div>
+    <div class="state" role="status" id="status"></div>
+    <div id="moves" class="moves" aria-label="Move history"></div>
+  </section>
+  <aside>
+    <section class="card controls" id="solo">
+      <div class="eyebrow">SOLO PRACTICE</div><h2>Pick your opponent</h2>
+      <div class="fields"><label for="solo-engine">Opponent</label><select id="solo-engine"></select><label for="side">Play as</label><select id="side"><option value="w">White</option><option value="b">Black</option></select></div>
+      <div class="buttons"><button id="new" class="primary">Start game</button><button id="hint" class="outline">Ask for a hint</button></div>
+      <p id="solo-info" class="small"></p>
+    </section>
+    <section class="card controls" id="friend" hidden>
+      <div class="eyebrow">REMOTE PLAY</div><h2>Play a friend</h2>
+      <p>Create a room, then share its code or link. The creator plays White. No account required.</p>
+      <label class="consent"><input id="consent" type="checkbox"> Allow hints if both players opt in</label>
+      <button id="create-friend" class="primary">Create room</button>
+      <div class="join"><label for="join-code">Enter room ID</label><div class="buttons"><input id="join-code" autocapitalize="characters" maxlength="22" spellcheck="false" placeholder="Enter code"><button id="join" class="outline">Join</button></div></div>
+    </section>
+    <section class="card controls" id="watch" hidden>
+      <div class="eyebrow">LIVE ENGINE DUEL</div><h2>Choose both engines</h2>
+      <p>White and Black can use the same engine or different engines. Only the host runs a shared duel; everyone else watches the same moves.</p>
+      <div class="fields"><label for="white-engine">White</label><select id="white-engine"></select><label for="black-engine">Black</label><select id="black-engine"></select></div>
+      <div class="buttons"><button id="watch-local" class="primary">Watch on this device</button><button id="watch-live" class="outline">Share a live duel</button><button id="watch-pause" class="outline" hidden>Pause</button></div>
+      <p id="watch-info" class="small"></p>
+    </section>
+    <section class="card controls" id="archive" hidden>
+      <div class="eyebrow">FROZEN MATCH EVIDENCE</div><h2>Replay 180 benchmark games</h2>
+      <p>Recorded games, not live analysis. Replays stay here even if a source branch has been renamed or deleted.</p>
+      <ul class="replays">
+        <li><a href="./replays/take-01.html">Take 1: Untuned branch lost, 21–12–27</a></li>
+        <li><a href="./replays/take-02.html">Take 2: Tuned branch won, 53–3–4</a></li>
+        <li><a href="./replays/take-03.html">Take 3: Tuned branch won, 52–4–4</a></li>
+      </ul>
+    </section>
+    <section id="room-pane" class="card controls" hidden>
+      <div class="eyebrow">YOUR ROOM</div><h2 id="room-label">Connected</h2>
+      <div id="room-code" class="code" aria-label="Shareable room ID"></div>
+      <p id="room-summary" class="small"></p>
+      <div class="buttons"><button id="copy" class="primary">Copy invite link</button><button id="room-hint" class="outline" hidden>Practice hint</button><button id="leave" class="outline">Leave room</button></div>
+    </section>
+    <section class="card compact">
+      <h2>Game options</h2>
+      <p><button id="export" class="outline">Download game log</button></p>
+      <div class="fields"><label for="promotion">Promote to</label><select id="promotion"><option value="q">Queen</option><option value="r">Rook</option><option value="b">Bishop</option><option value="n">Knight</option></select><label for="hint-engine">Hint engine</label><select id="hint-engine"></select></div>
+      <details><summary>Customize board and pieces</summary>
+        <div class="fields"><label for="board-style">Board</label><select id="board-style"><option value="sage">Sage</option><option value="slate">Slate</option><option value="oak">Oak</option></select>
+        <label for="piece-style">Pieces</label><select id="piece-style"><option value="classic">Classic symbols</option><option value="tiles">High-contrast tiles</option></select></div>
+        <p>Saved on this device only.</p>
+      </details>
+      <details><summary>Rules and engine source</summary>
+      <p>Standard chess until the drop. Only b2–g7 survive; a fallen king loses. This project treats a double king fall as a draw and promotes to Q/R/B/N on ranks 7/2 after the drop.</p>
+      <p><a href="https://www.chess.com/news/view/announcing-trap-door-chess" rel="noreferrer">Organizer rules</a> · <a href="https://github.com/LouisbasilX/Trapdoorbot" rel="noreferrer">Project source</a></p>
+      <div id="engine-source"></div>
+      </details>
+    </section>
+  </aside>
+</div>
+</main>
+</body>
+</html>
