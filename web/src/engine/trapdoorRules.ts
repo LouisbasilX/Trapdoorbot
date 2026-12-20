@@ -104,7 +104,7 @@ export function isRimSquare(sq: string): boolean {
 
 /** True for the 36 squares that survive the sweep. */
 export function isPlayableSquare(sq: string): boolean {
-  return !isRimSquare(sq);
+  return /^[b-g][2-7]$/.test(sq);
 }
 
 /** Rank character on which `color` pawns promote once the board is 6x6. */
@@ -240,7 +240,7 @@ export class TrapdoorGame {
     this.redoSnapshots = [];
 
     let result: GameResult | null = null;
-    if (this._ply >= SWEEP_PLY) result = this.applySweep();
+    if (this._ply >= SWEEP_PLY) result = this.applySweep(this._ply > SWEEP_PLY);
 
     const snap = this.takeSnapshot(null);
     this.snapshots.push(snap);
@@ -376,8 +376,11 @@ export class TrapdoorGame {
    */
   move(input: MoveInput): TrapdoorMove | null {
     if (this._result) return null;
-    const legal = this.generateMoves();
-    const match = this.findMove(legal, input);
+    // Coordinate inputs only need their originating square. SAN still needs the full list.
+    const origin = typeof input === 'string'
+      ? /^([a-h][1-8])[a-h][1-8][qrbn]?$/i.exec(input.trim())?.[1]?.toLowerCase()
+      : input.from;
+    const match = this.findMove(this.generateMoves(origin as Square | undefined), input);
     return match ? this.play(match) : null;
   }
 
@@ -560,7 +563,6 @@ export class TrapdoorGame {
 
     // 1) Judge the position as it stands (this is the pre-sweep position at ply 24).
     let result = this.evaluate();
-    const suffix = result?.status === 'checkmate' ? '#' : this.chess.isCheck() ? '+' : '';
 
     // 2) Drop the trapdoor if the game is still alive.
     if (!result && !this._swept && this._ply >= SWEEP_PLY) {
@@ -570,7 +572,8 @@ export class TrapdoorGame {
       if (!result) result = this.evaluate();
     }
 
-    record.san += suffix;
+    if (result?.status === 'checkmate') record.san += '#';
+    else if (result?.status !== 'king-fell' && result?.status !== 'both-kings-fell' && this.chess.isCheck()) record.san += '+';
     snap.result = result;
     this._result = result;
     return record;
@@ -580,7 +583,7 @@ export class TrapdoorGame {
    * Delete everything on the rim, disable castling, and report a king fall if there is one.
    * Mutates `currentFen`, `_swept` and (when both kings survive) `chess`.
    */
-  private applySweep(): GameResult | null {
+  private applySweep(preserveClock = false): GameResult | null {
     const t = this.currentFen.split(' '); // placement, turn, castling, ep, halfmove, fullmove
     const grid = expandPlacement(t[0]);
     const fell = { w: false, b: false };
@@ -596,7 +599,7 @@ export class TrapdoorGame {
     }
 
     const ep = t[3] !== '-' && !isRimSquare(t[3]) ? t[3] : '-';
-    this.currentFen = [compressPlacement(grid), t[1], '-', ep, '0', t[5]].join(' ');
+    this.currentFen = [compressPlacement(grid), t[1], '-', ep, preserveClock ? t[4] : '0', t[5]].join(' ');
     this._swept = true;
 
     if (fell.w || fell.b) {
@@ -619,6 +622,7 @@ export class TrapdoorGame {
     const next = makeChess(this.currentFen);
     if (!next) throw new Error(`TrapdoorGame: invalid position after sweep: ${this.currentFen}`);
     this.chess = next;
+    this.currentFen = next.fen(); // canonicalise EP after rim pieces disappear
     return null;
   }
 

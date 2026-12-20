@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trapdoorbot | Offline test board</title>
+<style>
+:root{color-scheme:dark;--fg:#f1f0e8;--muted:#aaa9a0;--gold:#ebc57e;--edge:#383d44;--ink:#111419;--card:#1e2228;font:16px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--fg)}main{max-width:1050px;margin:auto;padding:24px}header{border-bottom:1px solid var(--edge);padding-bottom:16px;margin-bottom:22px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(1.8rem,4.6vw,3rem);line-height:1.06;letter-spacing:-.04em}h2{font-size:1.1rem}p{color:var(--muted)}.tag{color:var(--gold);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,.65fr);gap:20px;align-items:start}.card{background:var(--card);border:1px solid var(--edge);border-radius:13px;padding:16px}.right{display:grid;gap:12px}.board{aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:2px solid #879483;overflow:hidden;border-radius:8px;container-type:inline-size;background:#15191c}.sq{border:0;border-radius:0;padding:0;background:#d0c6a8;color:#20231c;position:relative;margin:0;min-width:0;min-height:0;font:clamp(13px,7cqw,52px)/1 'DejaVu Sans','Segoe UI Symbol',sans-serif;transition:background-color .16s ease}.sq.dark{background:#687668}.sq.darkable:not(.rim){box-shadow:inset 0 0 0 1px #987449}.sq.selected{background:#ebc57e;color:#211808}.sq.target:after{content:'';position:absolute;width:24%;height:24%;border-radius:50%;background:#362a1199;bottom:10%;left:38%}.sq.rim{background:repeating-linear-gradient(130deg,#1e2327,#1e2327 4px,#20262b 4px,#20262b 8px);color:#798087}.sq:focus-visible{outline:3px solid #fff;outline-offset:-4px;z-index:1}.coord{position:absolute;bottom:2px;left:3px;font:clamp(7px,1.65cqw,12px)/1 monospace;font-weight:700}.sq.piece-white{color:#fff;text-shadow:-1px 0 #263126,0 1px #263126,1px 0 #263126,0 -1px #263126}.sq.piece-black{color:#161b19;text-shadow:0 1px #b7c6aa}.sq:disabled{cursor:default;opacity:1}button,select,input{font:inherit;color:var(--fg);background:#292f36;border:1px solid #454d55;border-radius:6px;padding:7px 10px}button:not(:disabled){cursor:pointer}button:hover:not(:disabled):not(.sq){border-color:var(--gold)}button:disabled:not(.sq){opacity:.45}.primary{color:#211a0d;background:var(--gold);border-color:var(--gold);font-weight:750}.lines{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.lines label{display:flex;gap:5px;align-items:center}#seed{width:10ch}.status{border-left:3px solid var(--gold);padding:8px 0 8px 11px;margin:10px 0;color:var(--fg);min-height:44px}.subtle{font-size:.88rem}.count{color:var(--gold);font-weight:700}.history{min-height:28px}.moves{display:flex;gap:5px;max-height:76px;overflow:auto;flex-wrap:wrap}.moves span{border-radius:4px;background:#292f36;padding:2px 5px}.moves span.future{opacity:.45}
+@media(max-width:710px){main{padding:14px}.layout{grid-template-columns:1fr;gap:12px}.card{padding:12px}}
+@media(prefers-reduced-motion:reduce){.sq{transition:none}}
+</style>
+<main>
+<header><p class="tag">Test branch · offline demo</p><h1>Trapdoorbot</h1><p>At Black’s 12th move, the outer ring drops. Keep your king on the surviving 6×6 board.</p></header>
+<div class="layout">
+<section class="card" aria-label="Game board">
+  <p class="tag">Board status</p><p id="phase" class="count"></p>
+  <div id="board" class="board" aria-label="Trapdoor Chess board"></div>
+  <p id="status" class="status" role="status"></p>
+  <div id="moves" class="moves subtle" aria-label="Move history"></div>
+</section>
+<div class="right">
+<section class="card">
+ <h2>Play</h2>
+ <p class="subtle">Adaptive is the testable browser heuristic, not Stockfish. Local two-player mode also works without internet.</p>
+ <div class="lines"><label for="opponent">Opponent</label><select id="opponent"><option value="adaptive">Adaptive</option><option value="local">Two players</option></select></div>
+ <div class="lines"><label for="side">Your side</label><select id="side"><option value="w">White</option><option value="b">Black</option></select>
+ <label for="promo">Promote to</label><select id="promo"><option value="q">Queen</option><option value="r">Rook</option><option value="b">Bishop</option><option value="n">Knight</option></select></div>
+ <div class="lines"><button id="new" class="primary">New game</button><button id="undo">Back</button><button id="redo">Forward</button><button id="resume" hidden>Resume bot</button></div>
+ <button id="drop">Try the drop on move 12</button>
+ <p class="subtle">Exercise: play Black’s d7 → d5, then test White’s e5 → d6 en passant after the rim falls. Both kings are already safe in the exercise.</p>
+</section>
+<section class="card">
+ <h2>Training lab</h2>
+ <p class="subtle">Seeded paired self-play. Only a candidate that passes the held-out gate can replace active Adaptive weights.</p>
+ <div class="lines"><label for="pairs">Opening pairs</label><select id="pairs"><option value="2">2 (smoke)</option><option value="24">24</option><option value="48">48</option></select><label for="seed">Seed</label><input id="seed" type="number" min="0" max="4294967295" value="20261220"></div>
+ <div class="lines"><button id="train">Run self-play</button><button id="stop" disabled>Stop</button><button id="save" disabled>Use approved weights</button></div>
+ <p class="subtle" id="training-status" role="status">No experiment run yet.</p>
+</section>
+</div>
+</div>
+</main>
+<script id="worker-source" type="application/x-trapdoor-worker">__WORKER__</script>
+<script>__BUNDLE__
+// APP
+</script>
+</html>

@@ -1,0 +1,32 @@
+--- a/src/position.cpp
++++ b/src/position.cpp
+@@ -1790,12 +1790,12 @@
+         if (k)
+         {
+             *k ^= Zobrist::psq[pc][s];
+-            st->materialKey ^= Zobrist::psq[pc][pieceCount[pc]];
++            st->materialKey ^= Zobrist::psq[pc][pieceCount[pc] - 1];
+         }
+ 
+         if (type_of(pc) == PAWN)
+             st->pawnKey ^= Zobrist::psq[pc][s];
+-        else
++        else if (type_of(pc) != KING)
+             st->nonPawnMaterial[color_of(pc)] -= PieceValue[MG][pc];
+ 
+         remove_piece(s);
+--- a/src/position.h
++++ b/src/position.h
+@@ -1372,7 +1372,11 @@
+ }
+ 
+ inline Key Position::key() const {
+-    return st->rule50 < 14 ? st->key : st->key ^ make_key((st->rule50 - 14) / 8);
++    Key k = st->rule50 < 14 ? st->key : st->key ^ make_key((st->rule50 - 14) / 8);
++    // Search identity differs near the drop, but repetition still uses the position key.
++    if (var->trapdoor && gamePly < var->trapdoorPly)
++        k ^= make_key(0x54524150ULL + var->trapdoorPly - gamePly);
++    return k;
+ }
+ 
+ inline Key Position::pawn_key() const { return st->pawnKey; }

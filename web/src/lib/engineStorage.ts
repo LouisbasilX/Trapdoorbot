@@ -1,20 +1,23 @@
-import { DEFAULT_WEIGHTS, type EngineWeights } from '../engine/engine';
+import { DEFAULT_WEIGHTS, sanitizeWeights, type EngineWeights } from '../engine/engine';
 
-const STORAGE_KEY = 'trapdoorbot-engine-weights';
+const STORAGE_KEY = 'trapdoorbot-approved-heuristic-v1';
 
 export function loadWeights(): EngineWeights {
-  if (typeof window === 'undefined') return { ...DEFAULT_WEIGHTS };
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (!stored) return { ...DEFAULT_WEIGHTS };
-    return { ...DEFAULT_WEIGHTS, ...JSON.parse(stored) };
+    return stored ? sanitizeWeights(JSON.parse(stored)) : { ...DEFAULT_WEIGHTS };
   } catch {
     return { ...DEFAULT_WEIGHTS };
   }
 }
 
-export function saveWeights(weights: EngineWeights): void {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(weights));
+export function saveWeights(weights: EngineWeights): boolean {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sanitizeWeights(weights)));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function resetWeights(): void {
