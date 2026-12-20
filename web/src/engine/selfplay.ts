@@ -118,7 +118,7 @@ export function* runExperiment(raw: EngineWeights, config: ExperimentConfig): Ge
     const done = index + 1 === pairs;
     const changed = TUNABLE.some((piece) => candidate[piece] !== base[piece]);
     yield {
-      stage: done ? 'done' : 'evaluation', completed: index + 1, target: pairs, 
+      stage: done ? 'done' : 'evaluation', completed: index + 1, target: pairs,
       candidate: { ...candidate }, score: { ...score }, lowerBound: verdict.lowerBound,
       promoted: done && changed && verdict.promoted, seed,
     };

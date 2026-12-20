@@ -1,0 +1,6 @@
+{"stage":"training","completed":1,"target":4,"candidate":{"p":100,"n":320,"b":330,"r":500,"q":900,"k":20000},"score":{"wins":1,"draws":0,"losses":1,"truncated":0,"plies":48},"lowerBound":0,"promoted":false,"seed":20261220}
+{"stage":"training","completed":2,"target":4,"candidate":{"p":100,"n":320,"b":330,"r":500,"q":900,"k":20000},"score":{"wins":0,"draws":0,"losses":0,"truncated":2,"plies":128},"lowerBound":0,"promoted":false,"seed":20261220}
+{"stage":"training","completed":3,"target":4,"candidate":{"p":100,"n":320,"b":330,"r":500,"q":900,"k":20000},"score":{"wins":0,"draws":0,"losses":0,"truncated":2,"plies":128},"lowerBound":0,"promoted":false,"seed":20261220}
+{"stage":"training","completed":4,"target":4,"candidate":{"p":100,"n":320,"b":330,"r":500,"q":900,"k":20000},"score":{"wins":0,"draws":2,"losses":0,"truncated":0,"plies":118},"lowerBound":0,"promoted":false,"seed":20261220}
+{"stage":"evaluation","completed":1,"target":2,"candidate":{"p":100,"n":320,"b":330,"r":500,"q":900,"k":20000},"score":{"wins":0,"draws":2,"losses":0,"truncated":0,"plies":114},"lowerBound":0,"promoted":false,"seed":20261220}
+{"stage":"done","completed":2,"target":2,"candidate":{"p":100,"n":320,"b":330,"r":500,"q":900,"k":20000},"score":{"wins":1,"draws":2,"losses":1,"truncated":0,"plies":162},"lowerBound":0,"promoted":false,"seed":20261220}

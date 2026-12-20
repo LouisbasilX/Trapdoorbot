@@ -53,8 +53,9 @@ with sync_playwright() as pw:
 
     if base := environ.get('NEXT_TEST_URL'):
         page = browser.new_page()
-        errors = []
+        errors, workers = [], []
         page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('worker', lambda worker: workers.append(worker.url))
         page.goto(base)
         status = page.get_by_role('status')
         assert page.evaluate('crossOriginIsolated')
@@ -62,6 +63,26 @@ with sync_playwright() as pw:
         page.get_by_role('button',name='e4',exact=True).click()
         page.wait_for_function("""document.querySelector('.status span').textContent === 'Your move' &&
             document.querySelector('.phase')?.textContent.includes('22 plies')""", timeout=24000)
+        # Use the actual bundled worker with a reproducible, legal 26-ply
+        # history that gets both kings off the rim in time.
+        worker_url = next(url for url in workers if 'turbopack-worker' in url or 'engine.worker' in url)
+        line = ('e2e4 e7e5 e1e2 e8e7 d2d4 c7c6 f2f4 g7g5 g1f3 d8b6 d4d5 c6c5 d1d2 '
+                'b6e6 b1c3 e7d6 g2g4 e6f5 d2e3 f5e6 f3d4 b7b6 d4b3 f8g7 c3b5 d6e7').split()
+        for ply in [23,24,26]:
+            engine = page.evaluate('''async ({url, moves}) => {
+              const w = new Worker(url);
+              return await new Promise(resolve => {
+                const timeout = setTimeout(() => { w.terminate(); resolve({error:"timeout"}); }, 18000);
+                const finish = data => { clearTimeout(timeout); w.terminate(); resolve(data); };
+                w.onmessage = event => finish(event.data);
+                w.onerror = () => finish({error:"worker error"});
+                w.postMessage({moves, mode:"stockfish", movetime:160});
+              });
+            }''', {'url':worker_url,'moves':line[:ply]})
+            assert engine.get('move'), (ply,engine)
+            if ply >= 24:
+                assert all(c in 'bcdefg234567' for c in engine['move'][:4]), (ply,engine)
+            print(f'Next WASM search via FEN at ply {ply}: {engine["move"]}')
         page.get_by_role('button',name='Black',exact=True).click()
         page.wait_for_function("""document.querySelector('.status span').textContent === 'Your move' &&
             document.querySelector('.phase')?.textContent.includes('23 plies')""", timeout=24000)

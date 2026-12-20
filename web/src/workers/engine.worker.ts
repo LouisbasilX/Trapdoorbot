@@ -19,23 +19,55 @@ declare const Stockfish: (options?: {
 }) => Promise<StockfishModule>;
 declare function importScripts(...urls: string[]): void;
 
-function request(engine: StockfishModule, command: string, match: RegExp, timeout: number) {
-  return new Promise<string>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      engine.removeMessageListener(listener);
+function requestBestMove(engine: StockfishModule, fen: string, movetime: number) {
+  return new Promise<string | null>((resolve, reject) => {
+    let sent = false;
+    let variant = false;
+    function send() {
+      if (sent) return;
+      sent = true;
+      // The committed Asyncify build can lose individual commands across startup
+      // waits. Its input queue accepts this fixed, ordered batch in one turn.
+      engine.postMessage('uci');
+      engine.postMessage('setoption name Use NNUE value false');
+      engine.postMessage('setoption name UCI_Variant value trapdoor');
+      engine.postMessage('isready');
+      // This old WASM crashes replaying "position startpos moves". TS still
+      // reconstructs complete history for adjudication; the bot sees current FEN.
+      engine.postMessage(`position fen ${fen}`);
+      engine.postMessage(`go movetime ${Math.max(100, Math.min(5000, Math.trunc(movetime) || 300))}`);
+    }
+    const fallback = setTimeout(send, 550);
+    const timeout = setTimeout(() => {
+      cleanup();
       reject(new Error('Fairy-Stockfish did not respond.'));
-    }, timeout);
+    }, 11000);
+    function cleanup() {
+      clearTimeout(timeout);
+      clearTimeout(fallback);
+      engine.removeMessageListener(listener);
+    }
     function listener(message: string) {
-      for (const line of message.split(/\r?\n/)) {
-        if (!match.test(line.trim())) continue;
-        clearTimeout(timer);
-        engine.removeMessageListener(listener);
-        resolve(line.trim());
+      for (const raw of message.split(/\r?\n/)) {
+        const line = raw.trim();
+        if (!sent && line.startsWith('Fairy-Stockfish')) setTimeout(send, 70);
+        if (/^info string variant trapdoor\b/.test(line)) variant = true;
+        if (/memory access out of bounds|^worker sent an error/.test(line)) {
+          cleanup();
+          reject(new Error('The committed WASM engine crashed. Try Adaptive.'));
+          return;
+        }
+        if (!/^bestmove\b/.test(line)) continue;
+        cleanup();
+        if (!variant) {
+          reject(new Error('Fairy-Stockfish did not confirm the Trapdoor variant.'));
+          return;
+        }
+        resolve(/^bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)\b/.exec(line)?.[1] ?? null);
         return;
       }
     }
     engine.addMessageListener(listener);
-    engine.postMessage(command);
   });
 }
 
@@ -58,16 +90,12 @@ self.onmessage = async (event: MessageEvent<EngineRequest>) => {
       return;
     }
     importScripts('/engine/stockfish.js');
+    const asset = (path: string) => new URL(`/engine/${path}`, self.location.origin).href;
     engine = await Stockfish({
-      locateFile: (path) => `/engine/${path}`,
-      mainScriptUrlOrBlob: '/engine/stockfish.js',
+      locateFile: asset,
+      mainScriptUrlOrBlob: asset('stockfish.js'),
     });
-    await request(engine, 'uci', /^uciok$/, 5000);
-    engine.postMessage('setoption name UCI_Variant value trapdoor');
-    await request(engine, 'isready', /^readyok$/, 5000);
-    engine.postMessage('position startpos' + (moves.length ? ' moves ' + moves.join(' ') : ''));
-    const response = await request(engine, `go movetime ${Math.max(100, Math.min(5000, Math.trunc(movetime) || 300))}`, /^bestmove\b/, 8000);
-    const move = /^bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)\b/.exec(response)?.[1] ?? null;
+    const move = await requestBestMove(engine, game.fen(), movetime);
     if (!move || !game.moves().some((entry) => entry.uci === move)) {
       throw new Error('Fairy-Stockfish returned no compatible legal move. Switch to Adaptive or retry.');
     }

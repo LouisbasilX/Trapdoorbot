@@ -15,7 +15,7 @@
 
 The original adaptive search evaluated leaves from whichever player had the turn, then maximized/minimized as if scores used a fixed root color. That changes the sign on odd depths. The test branch always scores from the root color. The play view previously ignored the lab’s saved weights; Adaptive is now an explicit mode.
 
-The TS wrapper now recomputes move annotation against the final board at the drop and retains a later post-sweep FEN's halfmove clock. The website rejects stale engine replies after reset and validates every engine move with the rule engine. For WASM it sends the actual move history, not a synthetic position that discards repetition context.
+The TS wrapper now recomputes move annotation against the final board at the drop and retains a later post-sweep FEN's halfmove clock. The website rejects stale engine replies after reset and validates every engine move with the rule engine. The worker rebuilds the actual move history in TypeScript for adjudication. This old WASM binary was observed crashing on UCI move replay, so it receives the current rule-derived FEN for search; its search does not have the earlier repetition history. The browser sends a fixed, ordered UCI batch after startup to avoid the installed Asyncify runtime dropping early commands.
 
 The native test patch fixes the removed material-count index and excludes kings from non-pawn-material subtraction, matching upstream’s state accounting. Its transposition-table lookup also distinguishes identical-looking boards with different drop countdowns; the underlying repetition key is otherwise unaffected. Existing shipped WASM binaries have **not** been rebuilt from this patch.
 
